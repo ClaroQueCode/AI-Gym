@@ -1331,11 +1331,35 @@
         return (ra.lastReviewedAt || 0) - (rb.lastReviewedAt || 0);
       });
 
-      return sorted.slice(0, 2).map((card, i) => ({
+      // Pick the highest-priority card first, then prefer a card from a different stage when available
+      const first = sorted[0];
+      const second = sorted.slice(1).find(c => c.stage !== first.stage) || sorted[1];
+
+      return [first, second].map((card, i) => ({
         card,
         reason: appState.srs[card.id].nextDueAt <= now ? '⏰ DUE FOR REVIEW' : '🧠 MEMORY CHECK',
         mode: i % 2 === 0 ? 'pick' : 'gate'
       }));
+    }
+
+    function getAllConcepts() {
+      return [...appState.customCards, ...CONCEPTS];
+    }
+
+    function getStageConcepts(stageId) {
+      return CONCEPTS.filter(c => c.stage === Number(stageId));
+    }
+
+    function isStageUnlocked(stageId) {
+      return stageId === 1
+        || appState.coachOverride
+        || appState.stageStatus[stageId] === 'unlocked'
+        || appState.stageStatus[stageId] === 'completed';
+    }
+
+    function getCurrentStageId() {
+      const nextStage = STAGES.find(s => appState.stageStatus[s.id] !== 'completed');
+      return nextStage ? nextStage.id : STAGES[STAGES.length - 1].id;
     }
 
     function getAllConcepts() {
@@ -1924,10 +1948,15 @@
 
       container.innerHTML = `
         <div class="flex items-center justify-between mb-3">
-          <span class="px-2.5 py-1 rounded-full bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[10px] font-black uppercase tracking-wider text-[#38BDF8]">
-            🔥 2-Rep Spaced Warm-Up (${workout.warmUpDone + 1}/2)
-          </span>
-          <button type="button" onclick="skipWarmUp()" class="text-[11px] font-bold text-[#94A3B8] hover:text-[#F8FAFC] min-h-[32px]">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2.5 py-1 rounded-full bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[10px] font-black uppercase tracking-wider text-[#38BDF8]">
+              🔥 2-Rep Spaced Warm-Up (${workout.warmUpDone + 1}/2)
+            </span>
+            <span class="px-2 py-1 rounded-full bg-[#161A23] border border-[#262C3B] text-[10px] font-bold text-[#94A3B8]">
+              Up Next: Stage ${workout.stageId}
+            </span>
+          </div>
+          <button type="button" onclick="skipWarmUp()" class="text-[11px] font-bold text-[#94A3B8] hover:text-[#F8FAFC] min-h-[32px] shrink-0">
             Skip Warm-Up →
           </button>
         </div>
@@ -2856,11 +2885,11 @@
     window.onload = function () {
       if (appState.placementQuizDone) {
         quiz.active = false;
-        loadSet(1);
+        startStageWorkout(getCurrentStageId(), 1, true);
       } else {
         prepareQuizChoices();
+        switchTab('workout');
       }
-      switchTab('workout');
     };
   </script>
 </body>
