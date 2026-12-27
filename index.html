@@ -1,0 +1,2907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AI Gym" />
+  <meta name="theme-color" content="#0E1015" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23C6F135'/%3E%3Cpath d='M102 26L46 100h40l-8 54 56-74H94l8-54z' fill='%230E1015'/%3E%3C/svg%3E" />
+  <title>AI Gym: 5-Min Brain Reps</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-charcoal: #0E1015;
+      --bg-card: #161A23;
+      --border-subtle: #262C3B;
+      --volt: #C6F135;
+      --coral: #FF5E3A;
+      --cyan: #38BDF8;
+      --text-white: #F8FAFC;
+      --text-muted: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #06070A;
+      color: var(--text-white);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 448px;
+      min-height: 100vh;
+      background-color: var(--bg-charcoal);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid #1E2330;
+      border-right: 1px solid #1E2330;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.75);
+    }
+
+    button, input, select, textarea {
+      min-height: 44px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* CRITICAL MOBILE FIX: Prevent sticky hover/focus highlights on touchscreens */
+    .choice-btn {
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .choice-btn:focus {
+      outline: none;
+    }
+    .choice-btn:focus-visible {
+      outline: 2px solid #C6F135;
+      outline-offset: 2px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .choice-btn:not(:disabled):hover {
+        border-color: #C6F135;
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes plateSlide {
+      0% { transform: scale(0.4) translateY(-6px); opacity: 0; }
+      70% { transform: scale(1.15) translateY(0); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .plate-pop {
+      animation: plateSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(120px) rotate(360deg); opacity: 0; }
+    }
+    .confetti-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      animation: confettiFall 1.8s ease-out infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Sticky Header + 4-Tab Navigation Bar -->
+    <div class="sticky top-0 z-30 bg-[#0E1015]/95 backdrop-blur-md border-b border-[#262C3B]" style="padding-top: env(safe-area-inset-top);">
+      <header class="px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#C6F135] text-[#0E1015] flex items-center justify-center font-black text-base shadow-md">
+            ⚡
+          </div>
+          <div>
+            <h1 class="text-sm font-black tracking-wider text-[#F8FAFC] uppercase leading-none">AI GYM</h1>
+            <p class="text-[10px] font-semibold text-[#94A3B8] mt-0.5">5-Min Brain Reps</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Interactive 5:00 Countdown Timer Pill -->
+          <div class="flex items-center rounded-full bg-[#161A23] border border-[#262C3B] overflow-hidden">
+            <button type="button" onclick="toggleTimer()" title="Start/Pause 5-Min Timer"
+              class="flex items-center gap-1.5 px-3 py-1 text-xs font-extrabold text-[#F8FAFC] min-h-[36px] active:scale-95 transition">
+              <span id="timer-dot" class="w-2 h-2 rounded-full bg-[#C6F135]"></span>
+              <span id="timer-display">5:00</span>
+            </button>
+            <button type="button" onclick="resetTimer()" title="Reset Timer"
+              class="px-2.5 py-1 border-l border-[#262C3B] text-xs font-bold text-[#94A3B8] hover:text-[#C6F135] min-h-[36px] active:scale-95">
+              ↺
+            </button>
+          </div>
+
+          <!-- Daily Streak Pill -->
+          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#FF5E3A]/15 border border-[#FF5E3A]/40 text-xs font-black text-[#FF5E3A] min-h-[36px]">
+            <span>🔥</span>
+            <span id="header-streak">0</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Top 4-Tab Navigation -->
+      <nav class="px-2 pb-2 grid grid-cols-4 gap-1">
+        <button type="button" onclick="switchTab('workout')" id="nav-workout" class="nav-btn flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl transition min-h-[38px]">
+          <span class="text-sm leading-none">🏋️</span>
+          <span class="text-[10px] font-extrabold whitespace-nowrap">Workout</span>
+        </button>
+        <button type="button" onclick="switchTab('stages')" id="nav-stages" class="nav-btn flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl transition relative min-h-[38px]">
+          <span class="text-sm leading-none">🏟️</span>
+          <span class="text-[10px] font-extrabold whitespace-nowrap">Stages</span>
+          <span id="stages-due-dot" class="hidden absolute top-1 right-1.5 w-2 h-2 rounded-full bg-[#38BDF8]"></span>
+        </button>
+        <button type="button" onclick="switchTab('deck')" id="nav-deck" class="nav-btn flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl transition min-h-[38px]">
+          <span class="text-sm leading-none">📚</span>
+          <span class="text-[10px] font-extrabold whitespace-nowrap">Deck</span>
+        </button>
+        <button type="button" onclick="switchTab('coach')" id="nav-coach" class="nav-btn flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl transition relative min-h-[38px]">
+          <span class="text-sm leading-none">🧠</span>
+          <span class="text-[10px] font-extrabold whitespace-nowrap">Coach</span>
+          <span id="coach-badge" class="hidden absolute top-0.5 right-1 w-4 h-4 rounded-full bg-[#FF5E3A] text-white text-[9px] font-black items-center justify-center">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#C6F135] text-[#0E1015] text-xs font-black shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+      Rep Logged!
+    </div>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="main-content" class="flex-1 px-4 pt-4 pb-32 overflow-y-auto"></main>
+  </div>
+
+  <!-- Inspect Visual Card Modal -->
+  <div id="inspect-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full max-w-[448px] bg-[#161A23] border border-[#262C3B] rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-5 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span id="inspect-stage" class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#C6F135]/15 text-[#C6F135] border border-[#C6F135]/30"></span>
+          <span id="inspect-srs" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold"></span>
+        </div>
+        <button type="button" onclick="closeInspectModal()" class="w-9 h-9 rounded-full bg-[#262C3B] text-[#F8FAFC] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <h2 id="inspect-title" class="text-lg font-black text-[#F8FAFC] mb-1"></h2>
+      <p id="inspect-simple" class="text-xs text-[#94A3B8] mb-3 leading-relaxed"></p>
+
+      <div id="inspect-svg" class="bg-[#0E1015] rounded-2xl p-3 border border-[#262C3B] mb-3.5 flex justify-center"></div>
+
+      <div class="space-y-2.5 mb-3">
+        <div class="bg-[#38BDF8]/10 border border-[#38BDF8]/30 rounded-xl p-3">
+          <div class="text-[10px] font-black uppercase tracking-wider text-[#38BDF8] mb-0.5">🌍 Everyday Life</div>
+          <p id="inspect-everyday" class="text-xs text-[#F8FAFC] leading-relaxed"></p>
+        </div>
+        <div class="bg-[#C6F135]/10 border border-[#C6F135]/30 rounded-xl p-3">
+          <div class="text-[10px] font-black uppercase tracking-wider text-[#C6F135] mb-0.5">📊 Sales Finance / RevOps</div>
+          <p id="inspect-finance" class="text-xs text-[#F8FAFC] leading-relaxed"></p>
+        </div>
+        <div id="inspect-tip-wrap" class="pt-0.5">
+          <button type="button" id="inspect-tip-btn" onclick="toggleInspectTip()"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-full bg-[#0E1015] border border-[#F59E0B]/40 text-[#F59E0B] text-[11px] font-extrabold active:scale-[0.99] transition min-h-[40px]">
+            <span>⚡ Quick Tip • Copilot / Claude / Gemini</span>
+            <span id="inspect-tip-chevron" class="text-xs transition-transform duration-200">▾</span>
+          </button>
+          <div id="inspect-tip-panel" class="hidden mt-2 bg-[#0E1015] border border-[#F59E0B]/35 rounded-2xl p-3 animate-fade-up space-y-2">
+            <p id="inspect-tip" class="text-xs text-[#F8FAFC] leading-relaxed"></p>
+            <div id="inspect-precision-wrap" class="hidden pt-2 border-t border-[#262C3B]">
+              <div class="text-[10px] font-black uppercase tracking-wider text-[#38BDF8] mb-0.5">🔍 Precision Tech Note</div>
+              <p id="inspect-precision" class="text-[11px] text-[#CBD5E1] leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Rep Modal -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full max-w-[448px] bg-[#161A23] border border-[#262C3B] rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-lg font-black text-[#F8FAFC]">Add Custom Rep</h2>
+          <p class="text-[11px] text-[#94A3B8]">Save notes from videos or work as a visual card</p>
+        </div>
+        <button type="button" onclick="closeAddModal()" class="w-9 h-9 rounded-full bg-[#262C3B] text-[#F8FAFC] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form id="add-form" onsubmit="handleAddCustomCard(event)" class="space-y-3">
+        <input type="hidden" id="add-coach-id" value="" />
+
+        <div>
+          <label class="block text-[11px] font-bold text-[#94A3B8] mb-1">Concept Name</label>
+          <input id="add-title" required type="text" placeholder="e.g., Webhooks"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0E1015] border border-[#262C3B] text-sm text-[#F8FAFC] focus:outline-none focus:border-[#C6F135]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-[#94A3B8] mb-1">Stage</label>
+            <select id="add-stage" class="w-full px-3 py-2 rounded-xl bg-[#0E1015] border border-[#262C3B] text-xs font-bold text-[#F8FAFC] focus:outline-none focus:border-[#C6F135]">
+              <option value="1">Stage 1: Workspaces</option>
+              <option value="2">Stage 2: Git &amp; Code</option>
+              <option value="3">Stage 3: Apps &amp; Data</option>
+              <option value="4">Stage 4: Agents &amp; Logic</option>
+              <option value="5">Stage 5: RevOps &amp; Life</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#94A3B8] mb-1">Everyday Scene Icon</label>
+            <select id="add-icon" class="w-full px-3 py-2 rounded-xl bg-[#0E1015] border border-[#262C3B] text-xs font-bold text-[#F8FAFC] focus:outline-none focus:border-[#C6F135]">
+              <option value="food">🍜 Food</option>
+              <option value="travel">🧳 Travel</option>
+              <option value="clothes">👗 Clothes</option>
+              <option value="perfume">🧴 Perfume</option>
+              <option value="tv">📺 TV Show</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-[#94A3B8] mb-1">1-Sentence Plain-English Summary</label>
+          <input id="add-simple" required type="text" placeholder="Zero jargon explanation..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0E1015] border border-[#262C3B] text-xs text-[#F8FAFC] focus:outline-none focus:border-[#C6F135]" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-[#38BDF8] mb-1">🌍 Everyday Life Analogy</label>
+          <input id="add-everyday" required type="text" placeholder="Food, travel, clothes, perfume, or TV..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0E1015] border border-[#262C3B] text-xs text-[#F8FAFC] focus:outline-none focus:border-[#38BDF8]" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-[#C6F135] mb-1">📊 Sales Finance / RevOps Analogy</label>
+          <input id="add-finance" required type="text" placeholder="How it maps to spreadsheets or RevOps..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0E1015] border border-[#262C3B] text-xs text-[#F8FAFC] focus:outline-none focus:border-[#C6F135]" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-[#F59E0B] mb-1">⚡ Quick Tip (Optional)</label>
+          <input id="add-tip" type="text" placeholder="What to click or type in Copilot, Claude, or Gemini..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0E1015] border border-[#262C3B] text-xs text-[#F8FAFC] focus:outline-none focus:border-[#F59E0B]" />
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#C6F135] text-[#0E1015] font-black text-sm shadow-lg active:scale-[0.98] transition">
+          Save to Visual Deck
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Backup / Restore Progress Modal -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-xs p-0 sm:p-4">
+    <div class="w-full max-w-[448px] bg-[#161A23] border border-[#262C3B] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-base font-black text-[#F8FAFC]">💾 Backup / Restore Progress</h2>
+          <p class="text-[11px] text-[#94A3B8]">Copy your save code or paste one from another device</p>
+        </div>
+        <button type="button" onclick="closeBackupModal()" class="w-9 h-9 rounded-full bg-[#262C3B] text-[#F8FAFC] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <textarea id="backup-json" rows="4" placeholder="Paste your AI Gym backup JSON here..."
+        class="w-full p-3 rounded-xl bg-[#0E1015] border border-[#262C3B] text-[11px] font-mono text-[#CBD5E1] focus:outline-none focus:border-[#C6F135] mb-3"></textarea>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="copyBackupJSON()" class="py-3 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8] text-xs font-black active:scale-95">
+          📋 Copy Save Code
+        </button>
+        <button type="button" onclick="restoreBackupJSON()" class="py-3 rounded-xl bg-[#C6F135] text-[#0E1015] text-xs font-black active:scale-95">
+          ⚡ Restore Code
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reset Progress Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-xs p-4">
+    <div class="w-full max-w-[360px] bg-[#161A23] border border-[#FF5E3A]/40 rounded-3xl p-5 shadow-2xl animate-fade-up text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-[#FF5E3A]/15 border border-[#FF5E3A]/40 flex items-center justify-center text-2xl mb-3">⚠️</div>
+      <h3 class="text-base font-black text-[#F8FAFC] mb-1">Reset All Progress?</h3>
+      <p class="text-xs text-[#94A3B8] leading-relaxed mb-5">
+        This will clear your streak, spaced repetition schedules, and stage unlocks. Your custom cards and Coach Log will stay safe.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeResetModal()" class="py-3 rounded-xl bg-[#262C3B] text-[#F8FAFC] text-xs font-extrabold active:scale-95">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmResetProgress()" class="py-3 rounded-xl bg-[#FF5E3A] text-white text-xs font-black active:scale-95">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 5 PROGRESSIVE STAGES & 20 EVERYDAY-SCENE CARDS (WITH 4 PRECISION PATCHES)
+       ========================================================================= */
+    const STAGES = [
+      { id: 1, code: 'STAGE 1', lift: 'Warm-Up Squats', title: 'AI Workspaces & Memory', icon: '🏋️‍♀️' },
+      { id: 2, code: 'STAGE 2', lift: 'Bench Press', title: 'Git, GitHub & Code Basics', icon: '💪' },
+      { id: 3, code: 'STAGE 3', lift: 'Deadlifts', title: 'How Apps & Data Talk', icon: '🏋️' },
+      { id: 4, code: 'STAGE 4', lift: 'Overhead Press', title: 'AI Agents & Logic', icon: '🔥' },
+      { id: 5, code: 'STAGE 5', lift: 'Championship Finisher', title: 'Real-World AI for RevOps & Life', icon: '🏆' }
+    ];
+
+    const CONCEPTS = [
+      // --- STAGE 1: AI WORKSPACES & MEMORY (Warm-Up Squats) ---
+      {
+        id: 'project-vs-file',
+        stage: 1,
+        title: 'Project vs. File',
+        sceneLabel: 'Loose Shirt vs. Packed Suitcase',
+        plainSummary: 'A File is one isolated document; a Project is the container that keeps every related file, note, and rule packed together.',
+        everydayAnalogy: 'A single loose shirt on your bed (File) vs. a packed travel suitcase holding your outfits, toiletries, and itinerary together (Project).',
+        financeAnalogy: 'One stray CSV on your desktop vs. a master Q3 Planning workbook folder holding all tabs, formulas, and assumptions together.',
+        quickTip: 'At work, open your whole repo folder in GitHub Copilot Desktop so it sees every file; for personal trips or content, group related chats in a Claude Project or Gemini Gem.',
+        recallType: 'pick',
+        recallPrompt: 'You want your AI or app to see all your related files and rules together instead of one loose document. What do you create?',
+        quickPick: ['A Project (Packed Suitcase)', 'A Single Loose File', 'An API Waiter'],
+        answerIndex: 0
+      },
+      {
+        id: 'shared-starting-memory',
+        stage: 1,
+        title: 'Shared Starting Memory in Projects',
+        sceneLabel: 'TV Show "Series Bible" on a Desk',
+        plainSummary: 'A Project gives every new chat inside it the same shared starting context—your uploaded files and standing rules—so you never start from scratch.',
+        everydayAnalogy: 'A TV show’s "Series Bible" sitting on the writers’ desk so every episode starts with the same character backstories and rules.',
+        financeAnalogy: 'A permanent Model Assumptions tab that feeds every forecast sheet automatically so you never re-type tax rates or definitions.',
+        quickTip: 'Save standing rules once in .github/copilot-instructions.md for Copilot Desktop, or in Claude Project Instructions / Gemini Gems.',
+        precisionNote: 'A Project shares your uploaded files and instructions with every new chat, but separate chat threads do NOT automatically remember each other’s back-and-forth unless you save a summary back into the Project’s files.',
+        recallType: 'gate',
+        recallPrompt: 'What does a Project actually share across every new chat—and what does it NOT automatically remember?',
+        recallExpected: 'It shares your uploaded files and standing instructions as a starting context, but separate chats don’t remember each other unless you save a summary back into the Project.'
+      },
+      {
+        id: 'context-window',
+        stage: 1,
+        title: 'Context Window & Tokens',
+        sceneLabel: 'Dining Table Filling Up + Middle Plate Fading',
+        plainSummary: 'An AI’s active short-term memory has a fixed size limit, and details buried in the middle of a very long chat start fading even before it hits 100% full.',
+        everydayAnalogy: 'A crowded dining table where new dishes keep arriving—before the table even overflows, the plates buried in the middle get overlooked.',
+        financeAnalogy: 'A 30-tab Excel workbook where important assumptions buried on Tab 14 get missed while you focus on Tab 1 and Tab 30.',
+        quickTip: 'Don’t wait until a chat completely breaks: ask for a 5-bullet handoff summary and paste it into a fresh thread (click New Chat in Copilot Desktop when switching tasks).',
+        precisionNote: 'AI performance degrades BEFORE the context window is 100% full—details in the middle of a long thread often get "lost in the middle," which is why resetting early works best.',
+        recallType: 'pick',
+        recallPrompt: 'Why does an AI sometimes miss a rule you gave it 20 messages ago, even before the chat hits its maximum length?',
+        quickPick: ['Details get "lost in the middle" as the Context Window fills up', 'The GitHub repo deleted the rule', 'The Cloud turned off'],
+        answerIndex: 0
+      },
+      {
+        id: 'ai-skills',
+        stage: 1,
+        title: 'AI Skills',
+        sceneLabel: 'Chef’s Recipe Binder with Spice Packets',
+        plainSummary: 'An AI Skill extends a plain Markdown (.md) instruction file by bundling reusable helper scripts, templates, or assets the agent can grab anytime.',
+        everydayAnalogy: 'A chef’s recipe binder that doesn’t just list steps—it has the exact pre-measured spice packets and measuring spoons clipped right inside.',
+        financeAnalogy: 'A reusable QBR playbook that bundles your step-by-step instructions together with your exact Excel template and formatting script.',
+        quickTip: 'Bundle your recurring deck templates, style guides, or Python/SQL helper scripts as Skills so Copilot Desktop or Claude reuses your exact format instead of guessing.',
+        recallType: 'gate',
+        recallPrompt: 'How does an AI "Skill" go beyond a plain text prompt?',
+        recallExpected: 'It extends a Markdown (.md) instruction file by bundling reusable scripts, templates, or assets the agent can use automatically.'
+      },
+
+      // --- STAGE 2: GIT, GITHUB & CODE BASICS (Bench Press) ---
+      {
+        id: 'git-local-commits',
+        stage: 2,
+        title: 'Git Repo & Local Commits',
+        sceneLabel: 'Video Game Save Checkpoints on Your Console',
+        plainSummary: 'Git runs on your own computer to track code changes, and each `git commit` saves a labeled rewind checkpoint locally on your machine.',
+        everydayAnalogy: 'Hitting a video game save checkpoint on your home console right before a tough boss fight so you can rewind anytime.',
+        financeAnalogy: 'Clean, dated version snapshots of a financial model—without saving messy files named Forecast_v4_FINAL_REAL.xlsx.',
+        quickTip: 'After Copilot Desktop gets a script or dashboard working, ask it to run a local `git commit` with a plain-English label so you lock in a safe restore point.',
+        precisionNote: '`git commit` ONLY saves a snapshot locally on YOUR computer—it does not send anything to GitHub yet.',
+        recallType: 'pick',
+        recallPrompt: 'When you run `git commit` after getting a feature working, where is that save point stored?',
+        quickPick: ['Locally on your own computer (Home Console Save)', 'Automatically published to GitHub', 'Inside a .env file'],
+        answerIndex: 0
+      },
+      {
+        id: 'github-pushing',
+        stage: 2,
+        title: 'GitHub & Pushing Code',
+        sceneLabel: 'Uploading a Saved Photo Album to the Cloud',
+        plainSummary: 'GitHub is the shared cloud hub for your team; `git push` uploads your local saved commits up to GitHub, while `git pull` downloads teammates’ updates.',
+        everydayAnalogy: 'Uploading your saved vacation photo album from your phone (Push) to a shared cloud gallery so family can view and add theirs (Pull).',
+        financeAnalogy: 'Uploading your finalized forecast tab to the team SharePoint master hub (Push) and downloading the latest updates before a meeting (Pull).',
+        quickTip: 'Always commit locally first, then run `git push` when you’re ready to share—and run `git pull` in Copilot Desktop each morning so you have your team’s latest changes.',
+        precisionNote: 'Never say "commit to GitHub." You `commit` locally on your computer, and `push` to upload those saved commits to GitHub.',
+        recallType: 'gate',
+        recallPrompt: 'What is the exact difference between `git commit` and `git push`?',
+        recallExpected: '`git commit` saves a local snapshot on your own computer; `git push` uploads those saved commits up to GitHub.'
+      },
+      {
+        id: 'git-branches',
+        stage: 2,
+        title: 'Git Branches',
+        sceneLabel: 'Trying on a Daring Outfit in a Fitting Room',
+        plainSummary: 'A Branch creates a safe parallel copy of your project so you can test bold changes without risking your working main version.',
+        everydayAnalogy: 'Trying on a daring new outfit in the store fitting room before deciding whether to buy it and wear it out.',
+        financeAnalogy: 'Duplicating your board-approved forecast tab to test an aggressive hiring scenario without touching the live numbers.',
+        quickTip: 'Before trying a big experiment in Copilot Desktop, say "create a new branch first" so your main working version stays spotless if things break.',
+        recallType: 'pick',
+        recallPrompt: 'You want to test a bold new chart layout without breaking the working dashboard your team uses. What do you create?',
+        quickPick: ['A Git Branch (Fitting Room copy)', 'A brand-new Database', 'A Context Window'],
+        answerIndex: 0
+      },
+      {
+        id: 'diffs-pull-requests',
+        stage: 2,
+        title: 'Diffs & Pull Requests',
+        sceneLabel: 'Red/Green Tracked Changes on a Magazine Proof',
+        plainSummary: 'A Diff highlights every deleted (red) and added (green) line, and a Pull Request lets teammates review that Diff before merging it into main.',
+        everydayAnalogy: 'Reviewing red and green tracked edits on a fashion magazine proof before sending the final issue to the printer.',
+        financeAnalogy: 'Running a side-by-side variance redline on a board deck before the CFO signs off to publish it.',
+        quickTip: 'Never blindly click Accept All—ask Copilot Desktop: "Summarize this diff in 3 plain-English bullets and flag any risky changes before I open a PR."',
+        recallType: 'gate',
+        recallPrompt: 'Why do teams review a Diff inside a Pull Request before merging changes into `main`?',
+        recallExpected: 'To inspect exact red (deleted) and green (added) changes and catch mistakes before updating the live main project.'
+      },
+
+      // --- STAGE 3: HOW APPS & DATA TALK (Deadlifts) ---
+      {
+        id: 'frontend-api-backend-db',
+        stage: 3,
+        title: 'Front-End, API, Back-End & Database',
+        sceneLabel: 'Dining Room, Waiter, Kitchen & Pantry',
+        plainSummary: 'You click the Front-End, the API carries your request to the Back-End engine, which grabs records from the Database and sends the answer back.',
+        everydayAnalogy: 'You order in the Dining Room (Front-End), the Waiter (API) takes it to the Kitchen (Back-End), which grabs ingredients from the Pantry (Database).',
+        financeAnalogy: 'An exec dashboard (Front-End) triggers a live connector (API) to run model logic (Back-End) over historical CRM/ERP tables (Database).',
+        quickTip: 'When a web app looks right but shows stale numbers, tell Copilot Desktop whether the bug is visual (Front-End) or data/fetch (API / Back-End).',
+        recallType: 'pick',
+        recallPrompt: 'In the restaurant flow (Dining Room → Waiter → Kitchen → Pantry), which part acts as the Waiter carrying requests back and forth?',
+        quickPick: ['The API', 'The Database', 'The Front-End'],
+        answerIndex: 0
+      },
+      {
+        id: 'mcps-protocol',
+        stage: 3,
+        title: 'MCPs (Model Context Protocol)',
+        sceneLabel: 'Universal Travel Adapter + Curated Room-Service Menu',
+        plainSummary: 'MCP is a universal standard that plugs AI cleanly into external tools and data—like your work apps, Google Docs/Sheets, or internal CLIs.',
+        everydayAnalogy: 'A universal travel power adapter paired with a curated room-service menu so you can plug in anywhere and order cleanly without calling 50 suppliers.',
+        financeAnalogy: 'A standardized plug-in letting Copilot query your CRM, pull a Google Sheet, or check a ticket without you manually exporting CSVs.',
+        quickTip: 'In Copilot Desktop, ask "Which connected MCP or CLI can pull this data for me?" to skip manual copy-pasting from internal tools or Google Sheets.',
+        precisionNote: 'Designing MCP tools around user actions (1:1 with UI workflows) rather than raw API endpoints is a best-practice design guideline so AI isn’t overwhelmed by 50 tiny endpoints—not a hard technical requirement of the MCP protocol.',
+        recallType: 'gate',
+        recallPrompt: 'What does MCP do, and why is grouping MCP tools around user actions (instead of 50 raw API endpoints) recommended?',
+        recallExpected: 'MCP is a standard way for AI to connect to tools/data; designing tools around user actions is a best-practice guideline so the AI isn’t overwhelmed.'
+      },
+      {
+        id: 'json-schemas',
+        stage: 3,
+        title: 'JSON & Schemas vs. Flat Spreadsheets',
+        sceneLabel: 'Labeled Perfume Organizer Tray vs. Flat Grocery List',
+        plainSummary: 'JSON stores nested, labeled data in key-value pairs, and a Schema defines the strict rules for what fields and data types belong in each slot.',
+        everydayAnalogy: 'A labeled perfume & vanity organizer tray with nested compartments (JSON + Schema) vs. a single flat paper grocery list (CSV).',
+        financeAnalogy: 'A structured CRM account record containing nested contacts and multiple deals vs. a flat single-tab Excel export.',
+        quickTip: 'When a Copilot Desktop CLI or MCP returns messy nested JSON, tell it: "Flatten this JSON into a clean CSV table with columns [Account, ARR, Stage] for Excel/Google Sheets."',
+        recallType: 'pick',
+        recallPrompt: 'Why do APIs and MCPs love JSON instead of flat spreadsheet rows?',
+        quickPick: ['JSON neatly handles nested, labeled data (like a perfume organizer tray)', 'JSON can only store numbers', 'JSON replaces GitHub'],
+        answerIndex: 0
+      },
+      {
+        id: 'env-secrets',
+        stage: 3,
+        title: '.env Files & Secrets',
+        sceneLabel: 'Hotel Room Safe Holding Passport & Key',
+        plainSummary: 'A .env file is a private local vault on your computer that holds secret passwords and API keys so they never get pushed to GitHub.',
+        everydayAnalogy: 'Locking your passport and spare credit card inside your hotel room safe instead of leaving them on the lobby counter.',
+        financeAnalogy: 'Keeping password-protected payroll and executive comp tabs strictly out of decks shared with the wider company.',
+        quickTip: 'Always verify `.env` is listed in `.gitignore` before pushing code from Copilot Desktop so secret keys stay on your laptop.',
+        recallType: 'gate',
+        recallPrompt: 'Why should API keys and passwords live inside a `.env` file instead of your main code files?',
+        recallExpected: 'So secrets stay locked privately on your computer (hotel room safe) and never leak when you push code to GitHub.'
+      },
+
+      // --- STAGE 4: AI AGENTS & LOGIC (Overhead Press) ---
+      {
+        id: 'agent-loops-workflows',
+        stage: 4,
+        title: 'Agent Loops vs. Linear Workflows',
+        sceneLabel: 'Falling Dominoes vs. Chef Tasting Soup',
+        plainSummary: 'A Linear Workflow runs fixed steps blindly A → B → C; an Agent Loop acts, inspects its own result, fixes errors, and repeats until the goal is met.',
+        everydayAnalogy: 'Dominoes falling in a rigid line (Workflow) vs. a chef tasting soup, adding salt, and tasting again until it’s right (Agent Loop).',
+        financeAnalogy: 'A rigid month-end close checklist (Workflow) vs. an analyst reconciling a variance until the balance sheet actually ties out (Agent Loop).',
+        quickTip: 'End complex Copilot Desktop or Claude prompts with: "Run this, inspect the output against my rules, and fix any errors before finishing."',
+        recallType: 'pick',
+        recallPrompt: 'What makes an Agent Loop (chef tasting soup) outperform a rigid Linear Workflow (dominoes) on messy tasks?',
+        quickPick: ['It inspects its own output, fixes errors, and loops until the goal is met', 'It only runs one fixed step and stops', 'It skips all verification'],
+        answerIndex: 0
+      },
+      {
+        id: 'multi-agent-delegation',
+        stage: 4,
+        title: 'Multi-Agent Delegation',
+        sceneLabel: 'Head Trip Planner Delegating to 3 Specialists',
+        plainSummary: 'One lead AI splits a big project across specialized helper agents working in parallel, then merges their focused results together.',
+        everydayAnalogy: 'A head trip planner delegating flights, boutique hotels, and dining to 3 specialists at the same time so everything comes together fast.',
+        financeAnalogy: 'A VP of Finance delegating 5 regional forecasts to 5 analysts in parallel, then rolling them into one executive deck.',
+        quickTip: 'Give sub-agents crystal-clear roles and output formats—or break big tasks in Claude/Copilot into two passes: Pass 1 to pull/clean data, Pass 2 to audit.',
+        recallType: 'gate',
+        recallPrompt: 'Why does delegating to multiple focused sub-agents often beat one giant prompt?',
+        recallExpected: 'Each specialist focuses deeply on one job in parallel without getting stretched thin (like a trip planner delegating to 3 specialists).'
+      },
+      {
+        id: 'self-verification-loops',
+        stage: 4,
+        title: 'Self-Verification Loops',
+        sceneLabel: 'Checking Your Outfit in a Full-Length Mirror',
+        plainSummary: 'Closing the loop means giving an AI agent a concrete way to test its own work and catch bugs before handing the final output to you.',
+        everydayAnalogy: 'Checking your outfit in a full-length mirror before walking out the door so you catch a stray tag or wrinkled collar yourself.',
+        financeAnalogy: 'Putting automated `=CHECK()` tie-out cells at the bottom of a financial model so errors flag themselves before emailing leadership.',
+        quickTip: 'Always tell Copilot Desktop or Claude HOW to verify: "Check that row totals match the raw CSV and no cell shows #REF! before you finish."',
+        recallType: 'pick',
+        recallPrompt: 'What does "closing the loop" with Self-Verification allow an AI agent to do?',
+        quickPick: ['Test its own work and fix bugs before handing you the final result', 'Skip reading your instructions', 'Delete your local Git commits'],
+        answerIndex: 0
+      },
+      {
+        id: 'deterministic-vs-probabilistic',
+        stage: 4,
+        title: 'Deterministic Code vs. Probabilistic AI',
+        sceneLabel: 'Precision Kitchen Scale vs. Creative Food Critic',
+        plainSummary: 'Deterministic code (Excel formulas, SQL, Python) gives the exact same math answer every time; Probabilistic AI predicts likely words and can vary.',
+        everydayAnalogy: 'A precision digital kitchen scale that always reads 100g (Deterministic) vs. a creative food critic describing a dish differently each time (Probabilistic).',
+        financeAnalogy: 'An Excel `SUMIFS` or SQL query for revenue tie-outs (Deterministic) vs. Claude drafting executive commentary on why pipeline shifted (Probabilistic).',
+        quickTip: 'Never ask chat AI to sum numbers or reconcile totals in its head—ask Copilot, Claude, or Gemini to write the Excel/Google Sheets formula, SQL, or Python script to do the math.',
+        recallType: 'gate',
+        recallPrompt: 'When should you use Deterministic code (Excel/SQL/Python) instead of Probabilistic AI chat?',
+        recallExpected: 'Always use deterministic code for exact math, totals, and reconciliations; use probabilistic AI for drafting, summarizing, and writing the code itself.'
+      },
+
+      // --- STAGE 5 (NEW!): REAL-WORLD AI MASTERY FOR REVOPS & LIFE (Championship Finisher) ---
+      {
+        id: 'grounding-rag',
+        stage: 5,
+        title: 'Grounding & RAG (Stopping Hallucinations)',
+        sceneLabel: 'Café Table with Open Official Train Timetable',
+        plainSummary: 'Grounding (or RAG) forces AI to look up and quote your real source documents first—dramatically cutting down confident guesswork (hallucinations).',
+        everydayAnalogy: 'Checking the official train timetable open in front of you at a café when planning a trip instead of guessing departure times from memory.',
+        financeAnalogy: 'Pointing Copilot to your actual Q3 quota file or MCP query instead of asking chat to recall revenue numbers from thin air.',
+        quickTip: 'Attach the exact sheet/doc or run a Copilot Desktop MCP query first; for travel or content scripts in Claude/Gemini, paste the real source link, PDF, or transcript so it quotes facts.',
+        recallType: 'pick',
+        recallPrompt: 'What is the fastest way to stop an AI from confidently inventing (hallucinating) wrong numbers or train times?',
+        quickPick: ['Ground it by attaching the real source doc, sheet, or live MCP query', 'Ask it to "please be 100% accurate" in ALL CAPS', 'Switch to a darker screen theme'],
+        answerIndex: 0
+      },
+      {
+        id: 'few-shot-brand-voice',
+        stage: 5,
+        title: 'Few-Shot Examples & Brand Voice',
+        sceneLabel: 'Showing a Stylist 2 Outfit Lookbook Photos',
+        plainSummary: 'Showing AI 2 concrete examples of your exact tone or layout ("Few-Shot") beats writing a long paragraph of adjectives every single time.',
+        everydayAnalogy: 'Showing a stylist two outfit lookbook photos—or giving AI two of your real video scripts/captions—locks in your vibe faster than 10 adjectives.',
+        financeAnalogy: 'Pasting 2 past QBR exec summaries so Copilot matches your exact brevity, bullet style, and metric framing on the first draft.',
+        quickTip: 'Drop 2–3 "gold standard" writing samples into a Claude Project (for personal content) or `.github/copilot-instructions.md` (for work memos).',
+        recallType: 'gate',
+        recallPrompt: 'Why does pasting 2 real examples beat describing your desired tone with 10 adjectives?',
+        recallExpected: 'Concrete examples (Few-Shot) show the AI your exact rhythm, structure, and voice—like showing a stylist 2 lookbook photos.'
+      },
+      {
+        id: 'data-privacy-guardrails',
+        stage: 5,
+        title: 'Data Privacy & Guardrails',
+        sceneLabel: 'Private Frosted-Glass Boardroom vs. Crowded Café Patio',
+        plainSummary: 'Know what goes where: confidential company and personal numbers belong in approved enterprise tools, never pasted into public/personal chats.',
+        everydayAnalogy: 'Chatting about restaurant picks at a crowded outdoor café patio is fine; reading your passport number and credit card aloud at that table isn’t.',
+        financeAnalogy: 'Customer ARR, unannounced quota splits, and comp data stay strictly inside enterprise Copilot / Microsoft tools—never pasted into personal chats.',
+        quickTip: 'Keep proprietary revenue/CRM data in work GitHub Copilot Desktop; in personal Claude/Gemini, anonymize numbers ("Account A, $1.2M") before asking for formula help.',
+        recallType: 'pick',
+        recallPrompt: 'You need quick Excel formula help in your personal Claude/Gemini chat using a sensitive work quota sheet. What should you do?',
+        quickPick: ['Anonymize the data ("Account A, $1.2M") or do it inside work Copilot Desktop', 'Paste the raw customer names and ARR directly into personal chat', 'Post the sheet publicly on GitHub'],
+        answerIndex: 0
+      },
+      {
+        id: 'structured-outputs-bento',
+        stage: 5,
+        title: 'Structured Outputs & Bento Tables',
+        sceneLabel: '4-Compartment Japanese Bento Box vs. Jumbled Bowl',
+        plainSummary: 'Asking AI for a strict, fixed-column table or CSV turns messy notes, emails, or transcripts into clean data ready to paste into Sheets or Power BI.',
+        everydayAnalogy: 'A neat 4-compartment Japanese bento box (Day | Spot | Cost | Link) ready to grab vs. a jumbled bowl where everything runs together.',
+        financeAnalogy: 'Converting messy rep emails or call transcripts into fixed-column CSV/Markdown tables (`Account | Stage | Blocker | ARR`) for Google Sheets, Excel, or Power BI.',
+        quickTip: 'End extraction prompts with: "Return ONLY a Markdown table (or CSV) with these exact columns: [X, Y, Z]—no intro text."',
+        recallType: 'gate',
+        recallPrompt: 'How do you make AI turn messy emails or travel notes into data you can paste straight into Google Sheets or Excel?',
+        recallExpected: 'Ask for a Structured Output—specifically a Markdown table or CSV with exact named columns and no intro text (a bento box).'
+      }
+    ];
+
+    /* =========================================================================
+       2. SET 3: REAL-LIFE TROUBLESHOOTING FINISHER (10 SCENARIOS — 2 PER STAGE)
+       ========================================================================= */
+    const TROUBLESHOOTING_SCENARIOS = {
+      1: [
+        {
+          id: 'ts-1-work',
+          badge: '💼 WORK • REVOPS',
+          title: 'Rules Fading Mid-Chat',
+          situation: 'You’re 20 messages into a long QBR chat and Copilot/Claude starts ignoring a formatting rule you gave it early on—even though the chat isn’t maxed out yet. What’s your best move?',
+          choices: [
+            { text: 'Ask for a 5-bullet summary, save standing rules in Project Instructions / copilot-instructions.md, and start a fresh chat', isCorrect: true },
+            { text: 'Keep replying in the same long thread because the window isn’t 100% full yet', isCorrect: false, cue: 'Details get "lost in the middle" well before a Context Window hits 100% full—resetting early with a clean summary fixes it.' },
+            { text: 'Open a separate random chat and assume it automatically remembers every message from your first chat', isCorrect: false, cue: 'Separate chats only share Project files/instructions—they don’t automatically remember back-and-forth from other threads.' }
+          ],
+          diagnosis: 'Long threads suffer from "lost in the middle." Saving standing rules in Project Instructions and resetting into a fresh chat with a 5-bullet summary keeps the AI razor-sharp.'
+        },
+        {
+          id: 'ts-1-personal',
+          badge: '✨ PERSONAL • TRAVEL',
+          title: 'Multi-Chat Trip Planning',
+          situation: 'You’re planning a 10-day trip across 3 chats (Flights, Food, Packing) and want Claude to know your hotel vibe and allergies in every chat without re-typing them. What’s your best move?',
+          choices: [
+            { text: 'Create a Travel Project with your preferences in Project Instructions (and save finalized flight dates into a Project file)', isCorrect: true },
+            { text: 'Start 3 separate loose chats and hope Claude guesses your preferences', isCorrect: false, cue: 'Loose chats start with zero shared context—they won’t know your vibe or allergies.' },
+            { text: 'Assume Chat 2 automatically read everything you typed in Chat 1 without saving anything to the Project', isCorrect: false, cue: 'Projects share starting files & instructions, not every back-and-forth across separate threads—save key decisions to a Project file!' }
+          ],
+          diagnosis: 'A Project acts like a packed suitcase: put your standing preferences in Project Instructions and save finalized itinerary decisions into a Project file so every chat starts aligned.'
+        }
+      ],
+      2: [
+        {
+          id: 'ts-2-work',
+          badge: '💼 WORK • REVOPS',
+          title: 'Teammate Can’t See Your Commit',
+          situation: 'You ran `git commit` in Copilot Desktop after fixing a revenue script, but your teammate says they still don’t see your update on GitHub.com. Why?',
+          choices: [
+            { text: '`git commit` only saved locally on your laptop—you still need to run `git push` to upload it to GitHub', isCorrect: true },
+            { text: 'You need to run `git commit` three more times until it reaches the cloud', isCorrect: false, cue: 'Every `git commit` stays local on your computer until you explicitly `git push` it to GitHub.' },
+            { text: 'GitHub deleted your branch automatically', isCorrect: false, cue: 'Nothing was deleted—your local save point just hasn’t been uploaded yet.' }
+          ],
+          diagnosis: 'Commit = local save on your computer; Push = upload to GitHub. Running `git push` sends your saved commits up so your teammate can pull them.'
+        },
+        {
+          id: 'ts-2-personal',
+          badge: '✨ PERSONAL • SIDE PROJECT',
+          title: 'Testing a Bold Redesign Safely',
+          situation: 'Your personal travel-tracker app works great, and you want Copilot to try a wild new layout without risking breaking the working version. What do you do first?',
+          choices: [
+            { text: 'Create a new Git Branch (fitting room copy) and review the Diff before merging to main', isCorrect: true },
+            { text: 'Edit `main` directly and click Accept All without checking the Diff', isCorrect: false, cue: 'Editing `main` directly risks breaking your working app with no clean sandbox.' },
+            { text: 'Paste your whole app into a `.env` file', isCorrect: false, cue: '`.env` files are strictly for secret keys/passwords, not app layouts.' }
+          ],
+          diagnosis: 'A Git Branch is your fitting room: experiment freely, inspect the red/green Diff, and merge into `main` only when you love how it looks.'
+        }
+      ],
+      3: [
+        {
+          id: 'ts-3-work',
+          badge: '💼 WORK • REVOPS',
+          title: 'Cluttered MCP Tool Setup',
+          situation: 'Your team is connecting an internal RevOps system to Copilot Desktop via MCP and debates exposing 50 raw API endpoints vs. 5 clean user-action tools (like "Get Account ARR"). What’s the best practice?',
+          choices: [
+            { text: 'Expose 5 curated user-action tools so the AI isn’t overwhelmed (a best-practice design guideline for MCP)', isCorrect: true },
+            { text: 'Dump all 50 raw endpoints because MCP technically forbids user-action tools', isCorrect: false, cue: 'MCP is flexible—grouping tools around user actions is actually the recommended best practice so AI picks the right tool reliably.' },
+            { text: 'Skip MCP and paste your database password directly into index.html', isCorrect: false, cue: 'Never put passwords in code—keep secrets in `.env` and use authenticated MCPs.' }
+          ],
+          diagnosis: 'While MCP doesn’t strictly require 1:1 UI mapping, designing a small, curated room-service menu of user-action tools is a proven best practice that dramatically improves AI accuracy.'
+        },
+        {
+          id: 'ts-3-personal',
+          badge: '✨ PERSONAL • SIDE PROJECT',
+          title: 'Copilot Suggests Pasting an API Key',
+          situation: 'You’re building a personal content-calendar app and Copilot suggests pasting your secret API key straight into `index.html` before pushing to GitHub. What’s your move?',
+          choices: [
+            { text: 'Store the key in a private `.env` file (listed in `.gitignore`) so it stays on your laptop', isCorrect: true },
+            { text: 'Paste it into `index.html`—nobody will find it on GitHub', isCorrect: false, cue: 'Automated bots scan public GitHub repos in seconds and steal exposed keys.' },
+            { text: 'Put the key inside your `git commit` message instead', isCorrect: false, cue: 'Commit messages are public in public repos too—never put secrets in Git history.' }
+          ],
+          diagnosis: 'Treat API keys like your passport: lock them in a private `.env` hotel safe excluded from Git, never inside public code.'
+        }
+      ],
+      4: [
+        {
+          id: 'ts-4-work',
+          badge: '💼 WORK • REVOPS',
+          title: 'Subtotal Doesn’t Tie Out',
+          situation: 'You need exact Q3 regional revenue totals AND a 3-bullet executive summary explaining the variance. How should you split the work between deterministic tools and AI?',
+          choices: [
+            { text: 'Have Copilot write an Excel/SQL/Python script for the exact totals (Deterministic) and add a tie-out verification check, then use AI for the commentary', isCorrect: true },
+            { text: 'Paste 500 rows into chat and ask probabilistic AI to add them up in its head', isCorrect: false, cue: 'Probabilistic AI predicts text—it shouldn’t do raw arithmetic in its head when Excel/SQL/Python is 100% exact.' },
+            { text: 'Run a blind linear workflow with zero verification checks', isCorrect: false, cue: 'Without a self-verification check, broken subtotals slip straight into your deck.' }
+          ],
+          diagnosis: 'Use Deterministic code (Excel/SQL/Python) + a Self-Verification tie-out check for exact math, and Probabilistic AI for narrative commentary.'
+        },
+        {
+          id: 'ts-4-personal',
+          badge: '✨ PERSONAL • CONTENT & TRAVEL',
+          title: 'Shallow All-in-One Prompt',
+          situation: 'You asked AI in one giant prompt to research 5 cities, write 3 Instagram scripts, and build a budget—and got generic fluff. How do you level it up?',
+          choices: [
+            { text: 'Split into focused sub-agent passes (Research → Scripts → Budget) and add a self-check against your criteria', isCorrect: true },
+            { text: 'Make the single prompt twice as long with ALL CAPS', isCorrect: false, cue: 'Cramming unrelated jobs into one prompt stretches the AI thin regardless of length.' },
+            { text: 'Push the prompt to GitHub so it runs faster', isCorrect: false, cue: 'GitHub stores code—it doesn’t split up AI reasoning tasks.' }
+          ],
+          diagnosis: 'Multi-Agent / split-pass delegation lets each focused pass go deep, and a quick self-verification step polishes the output before you ever read it.'
+        }
+      ],
+      5: [
+        {
+          id: 'ts-5-work',
+          badge: '💼 WORK • REVOPS',
+          title: 'Messy Rep Emails to Power BI',
+          situation: 'You have 12 messy sales rep emails with sensitive ARR figures and deal blockers, and you need a clean table for Excel/Power BI without leaking company data. What’s your move?',
+          choices: [
+            { text: 'Use enterprise Copilot Desktop, ground it on the real emails, and request ONLY a CSV/Markdown table with exact columns (`Account | Stage | Blocker | ARR`)', isCorrect: true },
+            { text: 'Paste the raw customer names and ARR into a personal chat and ask for a friendly paragraph', isCorrect: false, cue: 'Two issues: confidential ARR stays in enterprise tools (Privacy), and paragraphs require manual cleanup instead of a Structured Bento Table.' },
+            { text: 'Ask AI to guess the blockers from memory without attaching the emails', isCorrect: false, cue: 'Without grounding on the real emails, AI will hallucinate blockers.' }
+          ],
+          diagnosis: 'Triple win: Enterprise Copilot protects Data Privacy, attaching the real emails ensures Grounding, and requesting a strict CSV/Markdown table gives you a paste-ready Bento output.'
+        },
+        {
+          id: 'ts-5-personal',
+          badge: '✨ PERSONAL • CONTENT CREATION',
+          title: 'AI Sounds Too Robotic',
+          situation: 'You’re drafting a travel vlog script in Claude, but even after telling it "be witty, warm, and punchy," it still sounds like a generic corporate brochure. What’s your fastest fix?',
+          choices: [
+            { text: 'Paste 2 of your past real scripts/captions (Few-Shot examples) and attach your real trip notes so it grounds facts in your exact voice', isCorrect: true },
+            { text: 'Add 15 more adjectives like "super fun, engaging, authentic, relatable"', isCorrect: false, cue: 'Adjective lists rarely capture your rhythm—2 real examples (Few-Shot) beat 15 adjectives every time.' },
+            { text: 'Ask it to write a Python script to calculate your word count', isCorrect: false, cue: 'Word count won’t fix brand voice—real examples will.' }
+          ],
+          diagnosis: 'Show, don’t tell: 2 real Few-Shot examples lock in your exact voice like lookbook photos for a stylist, while your real trip notes keep every detail grounded.'
+        }
+      ]
+    };
+
+    /* =========================================================================
+       3. 60-SECOND PLACEMENT QUIZ (10 QUESTIONS — 2 PER STAGE)
+       ========================================================================= */
+    const PLACEMENT_QUIZ = [
+      {
+        stage: 1,
+        question: 'What does an AI "Project" share across every new chat inside it?',
+        choices: ['Your uploaded files & standing instructions as a shared starting context', 'Every single back-and-forth message from every other chat automatically', 'Your laptop’s Wi-Fi password'],
+        answer: 0
+      },
+      {
+        stage: 1,
+        question: 'Why does an AI sometimes miss a rule from 20 messages ago, even before the chat hits 100% capacity?',
+        choices: ['Details get "lost in the middle" as the Context Window fills up', 'The Cloud turned off', 'GitHub deleted the rule'],
+        answer: 0
+      },
+      {
+        stage: 2,
+        question: 'You ran `git commit` on your laptop, but your teammate can’t see your changes on GitHub yet. Why?',
+        choices: ['`git commit` only saves locally—you still need `git push` to upload to GitHub', 'You need to run `git commit` twice', 'You forgot to create a `.env` file'],
+        answer: 0
+      },
+      {
+        stage: 2,
+        question: 'You want to test a bold new forecast layout without breaking the live `main` dashboard. What do you create?',
+        choices: ['A Git Branch (fitting room copy)', 'A new Database', 'A JSON Schema'],
+        answer: 0
+      },
+      {
+        stage: 3,
+        question: 'In a restaurant, the waiter carries your order to the kitchen and brings food back. What tech concept is the waiter?',
+        choices: ['An API', 'A Git Branch', 'A Context Window'],
+        answer: 0
+      },
+      {
+        stage: 3,
+        question: 'Why do experts recommend designing MCP tools around user actions (1:1 with UI workflows) instead of 50 tiny raw API endpoints?',
+        choices: ['It’s a best-practice guideline so the AI isn’t overwhelmed picking tools', 'Because the MCP protocol technically bans more than 3 endpoints', 'Because MCP only works with Excel'],
+        answer: 0
+      },
+      {
+        stage: 4,
+        question: 'What makes an "Agent Loop" (chef tasting soup) better than a rigid "Linear Workflow" (dominoes)?',
+        choices: ['It inspects its own output, fixes errors, and loops until the goal is met', 'It only runs one fixed step blindly', 'It never uses any tools'],
+        answer: 0
+      },
+      {
+        stage: 4,
+        question: 'Why shouldn’t you ask a probabilistic AI chat to sum 300 revenue rows in its head?',
+        choices: ['Use Deterministic code (Excel/SQL/Python) for exact math; use AI to write the formula/script', 'AI chats can’t read numbers at all', 'Excel formulas are probabilistic'],
+        answer: 0
+      },
+      {
+        stage: 5,
+        question: 'How do you stop an AI from confidently inventing (hallucinating) wrong quota numbers or train times?',
+        choices: ['Ground it by attaching the real source doc, sheet, or live MCP query', 'Type "please don’t make mistakes" in ALL CAPS', 'Start a new Git Branch'],
+        answer: 0
+      },
+      {
+        stage: 5,
+        question: 'You want AI to match your exact QBR memo style or personal video script voice. What works fastest?',
+        choices: ['Paste 2 real "gold standard" examples (Few-Shot) instead of a list of adjectives', 'Write a 200-word list of personality adjectives', 'Put your script in a `.env` file'],
+        answer: 0
+      }
+    ];
+
+    /* =========================================================================
+       4. BESPOKE EVERYDAY-SCENE INLINE SVG ENGINE (ALL 20 CARDS)
+       ========================================================================= */
+    function renderConceptSVG(concept, isMystery = false) {
+      const qOverlay = (cx, cy) => `
+        <g>
+          <circle cx="${cx}" cy="${cy}" r="22" fill="#0E1015" stroke="#C6F135" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <text x="${cx}" y="${cy + 8}" text-anchor="middle" font-size="22" font-weight="900" fill="#C6F135">?</text>
+        </g>
+      `;
+
+      if (concept.isCustom) {
+        const iconMap = { food: '🍜', travel: '🧳', clothes: '👗', perfume: '🧴', tv: '📺' };
+        const emoji = iconMap[concept.icon] || '⚡';
+        return `
+          <svg viewBox="0 0 320 146" class="w-full h-auto max-h-36 select-none">
+            <rect x="16" y="14" width="288" height="118" rx="18" fill="#131720" stroke="#262C3B" stroke-width="2"/>
+            ${isMystery ? qOverlay(160, 73) : `
+              <text x="160" y="74" text-anchor="middle" font-size="42">${emoji}</text>
+              <text x="160" y="110" text-anchor="middle" font-size="13" font-weight="800" fill="#C6F135">${escapeHTML(concept.title).slice(0, 30)}</text>
+            `}
+          </svg>
+        `;
+      }
+
+      let s = '';
+      switch (concept.id) {
+        // STAGE 1
+        case 'project-vs-file':
+          s = `
+            <rect x="24" y="24" width="96" height="84" rx="14" fill="#161A23" stroke="#334155" stroke-width="2"/>
+            <text x="72" y="70" text-anchor="middle" font-size="34">👕</text>
+            <text x="72" y="96" text-anchor="middle" font-size="10" font-weight="800" fill="#94A3B8">1 FILE</text>
+            <text x="148" y="72" text-anchor="middle" font-size="13" font-weight="900" fill="#475569">VS</text>
+            ${isMystery ? qOverlay(236, 68) : `
+              <rect x="178" y="18" width="116" height="92" rx="16" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+              <text x="236" y="68" text-anchor="middle" font-size="36">🧳</text>
+              <text x="236" y="98" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C6F135">PROJECT</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Loose Shirt vs. Packed Suitcase</text>
+          `;
+          break;
+
+        case 'shared-starting-memory':
+          s = `
+            <rect x="22" y="22" width="102" height="84" rx="14" fill="#161A23" stroke="#475569" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="73" y="68" text-anchor="middle" font-size="30">📺💬</text>
+            <text x="73" y="94" text-anchor="middle" font-size="10" font-weight="800" fill="#94A3B8">New Chat</text>
+            <path d="M 132 64 L 166 64" stroke="#C6F135" stroke-width="2.5"/>
+            ${isMystery ? qOverlay(234, 64) : `
+              <rect x="174" y="18" width="122" height="92" rx="16" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+              <text x="235" y="66" text-anchor="middle" font-size="32">🎬📖</text>
+              <text x="235" y="96" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C6F135">SERIES BIBLE</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Shared Starting Rules &amp; Files</text>
+          `;
+          break;
+
+        case 'context-window':
+          s = `
+            <rect x="38" y="18" width="244" height="72" rx="16" fill="#161A23" stroke="#38BDF8" stroke-width="2"/>
+            ${isMystery ? qOverlay(160, 54) : `
+              <text x="78" y="62" text-anchor="middle" font-size="25">🍝</text>
+              <text x="132" y="62" text-anchor="middle" font-size="25" opacity="0.32">🥗</text>
+              <text x="186" y="62" text-anchor="middle" font-size="25" opacity="0.32">🍷</text>
+              <text x="242" y="62" text-anchor="middle" font-size="25">🍰</text>
+            `}
+            <rect x="64" y="102" width="192" height="10" rx="5" fill="#262C3B"/>
+            <rect x="64" y="102" width="158" height="10" rx="5" fill="#FF5E3A"/>
+            <text x="160" y="132" text-anchor="middle" font-size="10" font-weight="900" fill="#FF5E3A">Middle Plates Fade Before Table Hits 100%</text>
+          `;
+          break;
+
+        case 'ai-skills':
+          s = `
+            <rect x="44" y="16" width="232" height="94" rx="18" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+            <text x="160" y="38" text-anchor="middle" font-size="10" font-weight="900" fill="#C6F135">CHEF’S SKILL BINDER (.md + TOOLS)</text>
+            ${isMystery ? qOverlay(160, 74) : `
+              <text x="96" y="80" text-anchor="middle" font-size="26">📖</text>
+              <text x="160" y="80" text-anchor="middle" font-size="26">🧂</text>
+              <text x="224" y="80" text-anchor="middle" font-size="26">⚙️</text>
+              <text x="160" y="101" text-anchor="middle" font-size="9.5" font-weight="700" fill="#CBD5E1">Instructions + Templates + Scripts</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Reusable Playbook + Attached Assets</text>
+          `;
+          break;
+
+        // STAGE 2
+        case 'git-local-commits':
+          s = `
+            <line x1="30" y1="66" x2="290" y2="66" stroke="#262C3B" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="68" cy="66" r="22" fill="#161A23" stroke="#94A3B8" stroke-width="2"/>
+            <text x="68" y="73" text-anchor="middle" font-size="20">🎮</text>
+            ${isMystery ? qOverlay(160, 66) : `
+              <circle cx="160" cy="66" r="28" fill="#161A23" stroke="#C6F135" stroke-width="3"/>
+              <text x="160" y="74" text-anchor="middle" font-size="24">💾</text>
+            `}
+            <circle cx="252" cy="66" r="22" fill="#161A23" stroke="#38BDF8" stroke-width="2"/>
+            <text x="252" y="73" text-anchor="middle" font-size="20">💻</text>
+            <text x="160" y="128" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C6F135">git commit = Local Save on YOUR Computer</text>
+          `;
+          break;
+
+        case 'github-pushing':
+          s = `
+            <rect x="24" y="24" width="94" height="82" rx="14" fill="#161A23" stroke="#94A3B8" stroke-width="2"/>
+            <text x="71" y="66" text-anchor="middle" font-size="30">📱🖼️</text>
+            <text x="71" y="94" text-anchor="middle" font-size="10" font-weight="900" fill="#F8FAFC">LOCAL</text>
+            <path d="M 126 52 L 176 52" stroke="#C6F135" stroke-width="2.5"/>
+            <text x="151" y="44" text-anchor="middle" font-size="9.5" font-weight="900" fill="#C6F135">PUSH →</text>
+            <path d="M 176 76 L 126 76" stroke="#38BDF8" stroke-width="2.5"/>
+            <text x="151" y="91" text-anchor="middle" font-size="9.5" font-weight="900" fill="#38BDF8">← PULL</text>
+            ${isMystery ? qOverlay(242, 65) : `
+              <rect x="188" y="20" width="108" height="88" rx="16" fill="#161A23" stroke="#38BDF8" stroke-width="2.5"/>
+              <text x="242" y="64" text-anchor="middle" font-size="30">☁️🗂️</text>
+              <text x="242" y="94" text-anchor="middle" font-size="10" font-weight="900" fill="#38BDF8">GITHUB</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Push Uploads Your Saved Commits</text>
+          `;
+          break;
+
+        case 'git-branches':
+          s = `
+            <line x1="22" y1="100" x2="298" y2="100" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+            <text x="160" y="126" text-anchor="middle" font-size="10.5" font-weight="900" fill="#38BDF8">MAIN (Live &amp; Safe)</text>
+            <path d="M 62 100 C 86 100, 92 44, 128 44 L 194 44 C 228 44, 234 100, 258 100" fill="none" stroke="#C6F135" stroke-width="3.5" stroke-dasharray="6 3"/>
+            ${isMystery ? qOverlay(160, 44) : `
+              <rect x="92" y="18" width="136" height="46" rx="14" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+              <text x="160" y="46" text-anchor="middle" font-size="12.5" font-weight="900" fill="#C6F135">👗 Fitting Branch</text>
+            `}
+          `;
+          break;
+
+        case 'diffs-pull-requests':
+          s = `
+            <rect x="44" y="16" width="232" height="94" rx="16" fill="#161A23" stroke="#262C3B" stroke-width="2"/>
+            ${isMystery ? qOverlay(160, 63) : `
+              <rect x="60" y="30" width="200" height="24" rx="6" fill="#FF5E3A" opacity="0.2"/>
+              <text x="72" y="46" font-size="11" font-weight="800" fill="#FF5E3A">- Old Headline (Removed)</text>
+              <rect x="60" y="62" width="200" height="24" rx="6" fill="#C6F135" opacity="0.2"/>
+              <text x="72" y="78" font-size="11" font-weight="800" fill="#C6F135">+ New Headline (Added)</text>
+              <text x="160" y="102" text-anchor="middle" font-size="9.5" font-weight="800" fill="#94A3B8">Magazine Proof Review → Merge PR ✓</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Red/Green Diff Before Publishing</text>
+          `;
+          break;
+
+        // STAGE 3
+        case 'frontend-api-backend-db':
+          s = `
+            <circle cx="42" cy="64" r="24" fill="#161A23" stroke="#38BDF8" stroke-width="2"/>
+            <text x="42" y="71" text-anchor="middle" font-size="22">🍽️</text>
+            <text x="42" y="106" text-anchor="middle" font-size="9" font-weight="800" fill="#38BDF8">Front</text>
+            <line x1="68" y1="64" x2="90" y2="64" stroke="#C6F135" stroke-width="2"/>
+            ${isMystery ? qOverlay(120, 64) : `
+              <circle cx="120" cy="64" r="26" fill="#C6F135" opacity="0.16" stroke="#C6F135" stroke-width="2.5"/>
+              <text x="120" y="72" text-anchor="middle" font-size="23">🤵</text>
+              <text x="120" y="108" text-anchor="middle" font-size="9.5" font-weight="900" fill="#C6F135">API</text>
+            `}
+            <line x1="148" y1="64" x2="170" y2="64" stroke="#C6F135" stroke-width="2"/>
+            <circle cx="198" cy="64" r="24" fill="#161A23" stroke="#FF5E3A" stroke-width="2"/>
+            <text x="198" y="71" text-anchor="middle" font-size="22">👨‍🍳</text>
+            <text x="198" y="106" text-anchor="middle" font-size="9" font-weight="800" fill="#FF5E3A">Back</text>
+            <line x1="224" y1="64" x2="246" y2="64" stroke="#94A3B8" stroke-width="2"/>
+            <circle cx="274" cy="64" r="24" fill="#161A23" stroke="#94A3B8" stroke-width="2"/>
+            <text x="274" y="71" text-anchor="middle" font-size="22">🥫</text>
+            <text x="274" y="106" text-anchor="middle" font-size="9" font-weight="800" fill="#94A3B8">DB</text>
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Dining Room → Waiter → Kitchen → Pantry</text>
+          `;
+          break;
+
+        case 'mcps-protocol':
+          s = `
+            <rect x="24" y="22" width="104" height="84" rx="14" fill="#161A23" stroke="#38BDF8" stroke-width="2"/>
+            <text x="76" y="66" text-anchor="middle" font-size="32">🔌</text>
+            <text x="76" y="94" text-anchor="middle" font-size="10" font-weight="900" fill="#38BDF8">ADAPTER</text>
+            <path d="M 136 64 L 176 64" stroke="#C6F135" stroke-width="3"/>
+            ${isMystery ? qOverlay(242, 64) : `
+              <rect x="186" y="22" width="110" height="84" rx="14" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+              <text x="241" y="66" text-anchor="middle" font-size="32">🛎️📋</text>
+              <text x="241" y="94" text-anchor="middle" font-size="10" font-weight="900" fill="#C6F135">CURATED MENU</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Universal Plug + Clean User-Action Menu</text>
+          `;
+          break;
+
+        case 'json-schemas':
+          s = `
+            <rect x="24" y="22" width="96" height="84" rx="14" fill="#161A23" stroke="#475569" stroke-width="2"/>
+            <text x="72" y="66" text-anchor="middle" font-size="30">📝</text>
+            <text x="72" y="94" text-anchor="middle" font-size="9.5" font-weight="800" fill="#94A3B8">FLAT LIST</text>
+            <text x="148" y="70" text-anchor="middle" font-size="12" font-weight="900" fill="#475569">VS</text>
+            ${isMystery ? qOverlay(236, 64) : `
+              <rect x="176" y="18" width="120" height="90" rx="16" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+              <text x="210" y="56" text-anchor="middle" font-size="22">🧴</text>
+              <text x="262" y="56" text-anchor="middle" font-size="22">💄</text>
+              <text x="236" y="82" text-anchor="middle" font-size="10" font-weight="900" fill="#C6F135">{ JSON TRAY }</text>
+              <text x="236" y="98" text-anchor="middle" font-size="9" font-weight="700" fill="#94A3B8">Labeled &amp; Nested</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Perfume Organizer Tray vs. Flat List</text>
+          `;
+          break;
+
+        case 'env-secrets':
+          s = `
+            ${isMystery ? qOverlay(82, 64) : `
+              <rect x="26" y="20" width="112" height="86" rx="14" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+              <text x="82" y="64" text-anchor="middle" font-size="32">🔐</text>
+              <text x="82" y="94" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C6F135">.env SAFE</text>
+            `}
+            <circle cx="164" cy="64" r="14" fill="#FF5E3A"/>
+            <text x="164" y="69" text-anchor="middle" font-size="13" font-weight="900" fill="#0E1015">✕</text>
+            <rect x="192" y="24" width="102" height="78" rx="14" fill="#161A23" stroke="#FF5E3A" stroke-width="2"/>
+            <text x="243" y="64" text-anchor="middle" font-size="28">🛂🔑</text>
+            <text x="243" y="92" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FF5E3A">PUBLIC CODE</text>
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Keep Passport &amp; Keys in Hotel Safe</text>
+          `;
+          break;
+
+        // STAGE 4
+        case 'agent-loops-workflows':
+          s = `
+            <rect x="22" y="20" width="104" height="86" rx="14" fill="#161A23" stroke="#64748B" stroke-width="2"/>
+            <text x="74" y="64" text-anchor="middle" font-size="32">🁣</text>
+            <text x="74" y="94" text-anchor="middle" font-size="10" font-weight="900" fill="#94A3B8">WORKFLOW</text>
+            <text x="150" y="68" text-anchor="middle" font-size="12" font-weight="900" fill="#475569">VS</text>
+            ${isMystery ? qOverlay(236, 64) : `
+              <circle cx="236" cy="64" r="40" fill="#161A23" stroke="#C6F135" stroke-width="3" stroke-dasharray="8 4"/>
+              <text x="236" y="72" text-anchor="middle" font-size="30">🍲🥄</text>
+              <text x="236" y="126" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C6F135">AGENT LOOP</text>
+            `}
+          `;
+          break;
+
+        case 'multi-agent-delegation':
+          s = `
+            <circle cx="160" cy="28" r="19" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+            <text x="160" y="35" text-anchor="middle" font-size="18">📋</text>
+            <line x1="142" y1="44" x2="64" y2="78" stroke="#475569" stroke-width="2"/>
+            <line x1="160" y1="47" x2="160" y2="78" stroke="#475569" stroke-width="2"/>
+            <line x1="178" y1="44" x2="256" y2="78" stroke="#475569" stroke-width="2"/>
+            ${isMystery ? qOverlay(160, 94) : `
+              <circle cx="64" cy="94" r="19" fill="#161A23" stroke="#38BDF8" stroke-width="2"/><text x="64" y="101" text-anchor="middle" font-size="16">✈️</text>
+              <circle cx="160" cy="94" r="19" fill="#161A23" stroke="#FF5E3A" stroke-width="2"/><text x="160" y="101" text-anchor="middle" font-size="16">🏨</text>
+              <circle cx="256" cy="94" r="19" fill="#161A23" stroke="#C6F135" stroke-width="2"/><text x="256" y="101" text-anchor="middle" font-size="16">🍽️</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="800" fill="#94A3B8">Specialists Working in Parallel</text>
+          `;
+          break;
+
+        case 'self-verification-loops':
+          s = `
+            <rect x="64" y="16" width="192" height="94" rx="20" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+            ${isMystery ? qOverlay(160, 63) : `
+              <text x="122" y="72" text-anchor="middle" font-size="34">🪞</text>
+              <text x="198" y="72" text-anchor="middle" font-size="34">✅</text>
+              <text x="160" y="100" text-anchor="middle" font-size="10" font-weight="900" fill="#C6F135">MIRROR CHECK BEFORE LEAVING</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Catch &amp; Fix Mistakes Before Finishing</text>
+          `;
+          break;
+
+        case 'deterministic-vs-probabilistic':
+          s = `
+            <rect x="24" y="20" width="108" height="86" rx="14" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+            <text x="78" y="64" text-anchor="middle" font-size="32">⚖️</text>
+            <text x="78" y="94" text-anchor="middle" font-size="10" font-weight="900" fill="#C6F135">EXACT SCALE</text>
+            <text x="160" y="68" text-anchor="middle" font-size="12" font-weight="900" fill="#475569">VS</text>
+            ${isMystery ? qOverlay(242, 63) : `
+              <rect x="188" y="20" width="108" height="86" rx="14" fill="#161A23" stroke="#38BDF8" stroke-width="2"/>
+              <text x="242" y="64" text-anchor="middle" font-size="32">🍷✍️</text>
+              <text x="242" y="94" text-anchor="middle" font-size="10" font-weight="900" fill="#38BDF8">FOOD CRITIC</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Deterministic Code vs. Probabilistic AI</text>
+          `;
+          break;
+
+        // STAGE 5 (NEW!)
+        case 'grounding-rag':
+          s = `
+            <rect x="24" y="22" width="102" height="84" rx="14" fill="#161A23" stroke="#FF5E3A" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="75" y="66" text-anchor="middle" font-size="32">💭❓</text>
+            <text x="75" y="94" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FF5E3A">GUESSING</text>
+            <text x="152" y="68" text-anchor="middle" font-size="12" font-weight="900" fill="#475569">VS</text>
+            ${isMystery ? qOverlay(238, 64) : `
+              <rect x="182" y="18" width="114" height="90" rx="16" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+              <text x="239" y="64" text-anchor="middle" font-size="32">🚆📅</text>
+              <text x="239" y="95" text-anchor="middle" font-size="10" font-weight="900" fill="#C6F135">REAL TIMETABLE</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Open Source Doc Stops Hallucinations</text>
+          `;
+          break;
+
+        case 'few-shot-brand-voice':
+          s = `
+            <rect x="24" y="22" width="106" height="84" rx="14" fill="#161A23" stroke="#38BDF8" stroke-width="2"/>
+            <text x="77" y="66" text-anchor="middle" font-size="30">📸📸</text>
+            <text x="77" y="94" text-anchor="middle" font-size="9.5" font-weight="900" fill="#38BDF8">2 LOOKBOOKS</text>
+            <path d="M 138 64 L 176 64" stroke="#C6F135" stroke-width="3"/>
+            <polygon points="182,64 172,58 172,70" fill="#C6F135"/>
+            ${isMystery ? qOverlay(240, 64) : `
+              <rect x="190" y="22" width="106" height="84" rx="14" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+              <text x="243" y="66" text-anchor="middle" font-size="30">👗✨</text>
+              <text x="243" y="94" text-anchor="middle" font-size="9.5" font-weight="900" fill="#C6F135">EXACT VIBE</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Show, Don’t Tell (Few-Shot Voice)</text>
+          `;
+          break;
+
+        case 'data-privacy-guardrails':
+          s = `
+            ${isMystery ? qOverlay(82, 64) : `
+              <rect x="24" y="20" width="112" height="86" rx="14" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+              <text x="80" y="64" text-anchor="middle" font-size="30">🏢🔒</text>
+              <text x="80" y="94" text-anchor="middle" font-size="9.5" font-weight="900" fill="#C6F135">WORK BOARDROOM</text>
+            `}
+            <text x="160" y="68" text-anchor="middle" font-size="12" font-weight="900" fill="#475569">VS</text>
+            <rect x="184" y="20" width="112" height="86" rx="14" fill="#161A23" stroke="#FF5E3A" stroke-width="2"/>
+            <text x="240" y="64" text-anchor="middle" font-size="30">☕🌳</text>
+            <text x="240" y="94" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FF5E3A">CAFÉ PATIO</text>
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Keep Proprietary Data in Enterprise Tools</text>
+          `;
+          break;
+
+        case 'structured-outputs-bento':
+          s = `
+            <rect x="24" y="22" width="96" height="84" rx="14" fill="#161A23" stroke="#475569" stroke-width="2"/>
+            <text x="72" y="66" text-anchor="middle" font-size="32">🥣</text>
+            <text x="72" y="94" text-anchor="middle" font-size="9.5" font-weight="800" fill="#94A3B8">JUMBLED</text>
+            <path d="M 128 64 L 166 64" stroke="#C6F135" stroke-width="3"/>
+            <polygon points="172,64 162,58 162,70" fill="#C6F135"/>
+            ${isMystery ? qOverlay(236, 64) : `
+              <rect x="178" y="18" width="118" height="90" rx="16" fill="#161A23" stroke="#C6F135" stroke-width="2.5"/>
+              <line x1="237" y1="26" x2="237" y2="82" stroke="#262C3B" stroke-width="2"/>
+              <line x1="186" y1="54" x2="288" y2="54" stroke="#262C3B" stroke-width="2"/>
+              <text x="208" y="46" text-anchor="middle" font-size="17">🍣</text>
+              <text x="266" y="46" text-anchor="middle" font-size="17">🍙</text>
+              <text x="208" y="75" text-anchor="middle" font-size="17">🥟</text>
+              <text x="266" y="75" text-anchor="middle" font-size="17">🥦</text>
+              <text x="237" y="100" text-anchor="middle" font-size="9.5" font-weight="900" fill="#C6F135">BENTO TABLE</text>
+            `}
+            <text x="160" y="134" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">Fixed-Column CSV / Markdown Output</text>
+          `;
+          break;
+      }
+
+      return `<svg viewBox="0 0 320 146" class="w-full h-auto max-h-36 select-none">${s}</svg>`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function shuffleArray(items) {
+      const arr = [...items];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function clearActiveFocus() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    }
+
+    /* =========================================================================
+       5. PERSISTENT STATE (aiGymV5 + MIGRATION FROM v4/v3/v2) & SPACED REPETITION
+       ========================================================================= */
+    const STORAGE_KEY = 'aiGymV5';
+    const INTERVAL_STEPS = [1, 3, 7, 14, 30];
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    function defaultState() {
+      return {
+        placementQuizDone: false,
+        quizScores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+        stageStatus: { 1: 'unlocked', 2: 'locked', 3: 'locked', 4: 'locked', 5: 'locked' },
+        srs: {},
+        streak: 0,
+        lastWorkoutDate: null,
+        coachOverride: false,
+        customCards: [],
+        coachQuestions: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('aiGymV4')
+          || localStorage.getItem('aiGymV3')
+          || localStorage.getItem('aiGymV2');
+        if (raw) {
+          const p = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            placementQuizDone: !!p.placementQuizDone,
+            quizScores: { ...base.quizScores, ...(p.quizScores || {}) },
+            stageStatus: { ...base.stageStatus, ...(p.stageStatus || {}) },
+            srs: p.srs || {},
+            streak: p.streak || 0,
+            lastWorkoutDate: p.lastWorkoutDate || null,
+            coachOverride: !!p.coachOverride,
+            customCards: p.customCards || [],
+            coachQuestions: p.coachQuestions || []
+          };
+        }
+      } catch (e) {
+        console.error('State load error:', e);
+      }
+      return defaultState();
+    }
+
+    let appState = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('State save error:', e);
+      }
+      updateHeaderHUD();
+    }
+
+    function recordSRSResult(cardId, nailed) {
+      const now = Date.now();
+      const prev = appState.srs[cardId];
+      if (nailed) {
+        let nextInterval = 1;
+        if (prev && prev.mastered) {
+          const idx = INTERVAL_STEPS.indexOf(prev.intervalDays);
+          nextInterval = idx >= 0 && idx < INTERVAL_STEPS.length - 1
+            ? INTERVAL_STEPS[idx + 1]
+            : 30;
+        }
+        appState.srs[cardId] = {
+          mastered: true,
+          intervalDays: nextInterval,
+          nextDueAt: now + nextInterval * DAY_MS,
+          lastReviewedAt: now,
+          streak: (prev ? prev.streak : 0) + 1
+        };
+      } else {
+        appState.srs[cardId] = {
+          mastered: true,
+          intervalDays: 1,
+          nextDueAt: now + DAY_MS,
+          lastReviewedAt: now,
+          streak: 0
+        };
+      }
+    }
+
+    function getSRSBadge(cardId) {
+      const rec = appState.srs[cardId];
+      if (!rec || !rec.mastered) {
+        return { label: 'New', cls: 'bg-[#262C3B] text-[#94A3B8]' };
+      }
+      if (rec.nextDueAt <= Date.now()) {
+        return { label: '⏰ Due', cls: 'bg-[#FF5E3A]/20 text-[#FF5E3A] border border-[#FF5E3A]/40' };
+      }
+      if (rec.intervalDays >= 7) {
+        return { label: `🏆 Locked In · ${rec.intervalDays}d`, cls: 'bg-[#C6F135]/20 text-[#C6F135] border border-[#C6F135]/40' };
+      }
+      return { label: `🔥 Strong · ${rec.intervalDays}d`, cls: 'bg-[#38BDF8]/20 text-[#38BDF8] border border-[#38BDF8]/40' };
+    }
+
+    function getDueCardsCount() {
+      const now = Date.now();
+      return CONCEPTS.filter(c => appState.srs[c.id]?.mastered && appState.srs[c.id].nextDueAt <= now).length;
+    }
+
+    function pickWarmUpCards() {
+      const now = Date.now();
+      const mastered = CONCEPTS.filter(c => appState.srs && appState.srs[c.id]?.mastered);
+      if (mastered.length < 2) return [];
+
+      const sorted = [...mastered].sort((a, b) => {
+        const ra = appState.srs[a.id] || {};
+        const rb = appState.srs[b.id] || {};
+        const aDue = (ra.nextDueAt || 0) <= now ? 0 : 1;
+        const bDue = (rb.nextDueAt || 0) <= now ? 0 : 1;
+        if (aDue !== bDue) return aDue - bDue;
+        return (ra.lastReviewedAt || 0) - (rb.lastReviewedAt || 0);
+      });
+
+      // Pick the highest-priority card first, then prefer a card from a different stage when available
+      const first = sorted[0];
+      const second = sorted.slice(1).find(c => c.stage !== first.stage) || sorted[1];
+
+      return [first, second].map((card, i) => {
+        const hasChoices = Array.isArray(card.quickPick) && card.quickPick.length > 0;
+        const rec = appState.srs[card.id] || {};
+        return {
+          card,
+          reason: (rec.nextDueAt || 0) <= now ? '⏰ DUE FOR REVIEW' : '🧠 MEMORY CHECK',
+          mode: (i % 2 === 0 && hasChoices) ? 'pick' : 'gate'
+        };
+      });
+    }
+
+    function getCurrentStageId() {
+      const nextStage = STAGES.find(s => !appState.stageStatus || appState.stageStatus[s.id] !== 'completed');
+      return nextStage ? nextStage.id : STAGES[STAGES.length - 1].id;
+    }
+
+    function getAllConcepts() {
+      return [...appState.customCards, ...CONCEPTS];
+    }
+
+    function getStageConcepts(stageId) {
+      return CONCEPTS.filter(c => c.stage === Number(stageId));
+    }
+
+    function isStageUnlocked(stageId) {
+      return stageId === 1
+        || appState.coachOverride
+        || appState.stageStatus[stageId] === 'unlocked'
+        || appState.stageStatus[stageId] === 'completed';
+    }
+
+    function updateHeaderHUD() {
+      document.getElementById('header-streak').textContent = appState.streak;
+      const openQ = appState.coachQuestions.filter(q => !q.resolved && !q.converted).length;
+      const badge = document.getElementById('coach-badge');
+      if (openQ > 0) {
+        badge.textContent = openQ > 9 ? '9+' : openQ;
+        badge.classList.remove('hidden');
+        badge.classList.add('flex');
+      } else {
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+      }
+      const dueDot = document.getElementById('stages-due-dot');
+      if (getDueCardsCount() > 0) dueDot.classList.remove('hidden');
+      else dueDot.classList.add('hidden');
+    }
+
+    /* =========================================================================
+       6. RUNTIME UI STATE (TIMER, QUIZ, WARM-UP, 3-SET WORKOUT ENGINE)
+       ========================================================================= */
+    let activeTab = 'workout';
+    let deckFilter = 'all';
+    let deckSearch = '';
+
+    let timerSeconds = 300;
+    let timerRunning = false;
+    let timerInterval = null;
+
+    let quiz = {
+      active: !appState.placementQuizDone,
+      index: 0,
+      scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      showPlan: false,
+      shuffledChoices: []
+    };
+
+    function prepareQuizChoices() {
+      const q = PLACEMENT_QUIZ[quiz.index];
+      if (!q) { quiz.shuffledChoices = []; return; }
+      quiz.shuffledChoices = shuffleArray(
+        q.choices.map((text, idx) => ({ text, isCorrect: idx === q.answer }))
+      );
+    }
+
+    let workout = {
+      stageId: 1,
+      setNum: 1, // 0 = Spaced Warm-Up, 1 = Form, 2 = Recall, 3 = Finisher
+      phase: 'rep', // 'rep' | 'between_1_2' | 'between_2_3' | 'stage_complete'
+      queue: [],
+      completedIds: [],
+      warmUpQueue: [],
+      warmUpDone: 0,
+      revealed: false,
+      missed: false,
+      selectedChoice: null,
+      shuffledChoices: [],
+      shuffledItemId: null,
+      wrongCueText: '',
+      newlyUnlockedStage: null,
+      tipExpanded: false
+    };
+
+    function prepareShuffledChoices(itemId, choices, answerIndex) {
+      if (!Array.isArray(choices) || choices.length === 0) {
+        workout.shuffledChoices = [];
+        workout.shuffledItemId = itemId;
+        return;
+      }
+      workout.shuffledChoices = shuffleArray(
+        choices.map((c, idx) => typeof c === 'string'
+          ? { text: c, isCorrect: idx === answerIndex }
+          : { ...c }
+        )
+      );
+      workout.shuffledItemId = itemId;
+    }
+
+    function startStageWorkout(stageId, targetSet = 1, allowWarmUp = true) {
+      clearActiveFocus();
+      quiz.active = false;
+      quiz.showPlan = false;
+      workout.stageId = Number(stageId);
+      workout.phase = 'rep';
+      workout.revealed = false;
+      workout.missed = false;
+      workout.selectedChoice = null;
+      workout.shuffledChoices = [];
+      workout.shuffledItemId = null;
+      workout.wrongCueText = '';
+      workout.newlyUnlockedStage = null;
+      workout.tipExpanded = false;
+
+      if (targetSet === 1 && allowWarmUp) {
+        const warmUps = pickWarmUpCards();
+        if (warmUps.length === 2) {
+          workout.setNum = 0;
+          workout.warmUpQueue = warmUps;
+          workout.warmUpDone = 0;
+          const first = warmUps[0];
+          if (first.mode === 'pick' && Array.isArray(first.card.quickPick) && first.card.quickPick.length > 0) {
+            prepareShuffledChoices('wu-' + first.card.id, first.card.quickPick, first.card.answerIndex);
+          }
+          switchTab('workout');
+          return;
+        }
+      }
+
+      loadSet(targetSet);
+      switchTab('workout');
+    }
+
+    function loadSet(setNum) {
+      clearActiveFocus();
+      workout.setNum = setNum;
+      workout.phase = 'rep';
+      workout.completedIds = [];
+      workout.revealed = false;
+      workout.missed = false;
+      workout.selectedChoice = null;
+      workout.shuffledChoices = [];
+      workout.shuffledItemId = null;
+      workout.wrongCueText = '';
+      workout.tipExpanded = false;
+
+      if (setNum === 1 || setNum === 2) {
+        workout.queue = [...getStageConcepts(workout.stageId)];
+        if (setNum === 2 && workout.queue[0]?.recallType === 'pick') {
+          prepareShuffledChoices(workout.queue[0].id, workout.queue[0].quickPick, workout.queue[0].answerIndex);
+        }
+      } else if (setNum === 3) {
+        workout.queue = [...(TROUBLESHOOTING_SCENARIOS[workout.stageId] || [])];
+        if (workout.queue[0]) {
+          prepareShuffledChoices(workout.queue[0].id, workout.queue[0].choices, -1);
+        }
+      }
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 300;
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          updateTimerUI();
+          if (timerSeconds <= 0) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            showToast('⏰ 5:00 Bell! Awesome brain workout!');
+          }
+        }, 1000);
+      }
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      if (timerRunning) { clearInterval(timerInterval); timerRunning = false; }
+      timerSeconds = 300;
+      updateTimerUI();
+      showToast('Timer reset to 5:00');
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(timerSeconds / 60);
+      const s = timerSeconds % 60;
+      document.getElementById('timer-display').textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+      const dot = document.getElementById('timer-dot');
+      dot.className = `w-2 h-2 rounded-full ${timerRunning ? 'bg-[#FF5E3A] animate-ping' : 'bg-[#C6F135]'}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2100);
+    }
+
+    /* =========================================================================
+       7. NAVIGATION & MASTER RENDER
+       ========================================================================= */
+    function switchTab(tab) {
+      clearActiveFocus();
+      activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-[#C6F135]', 'bg-[#C6F135]/10');
+        btn.classList.add('text-[#94A3B8]');
+      });
+      const active = document.getElementById(`nav-${tab}`);
+      active.classList.remove('text-[#94A3B8]');
+      active.classList.add('text-[#C6F135]', 'bg-[#C6F135]/10');
+      render();
+    }
+
+    function render() {
+      updateHeaderHUD();
+      const main = document.getElementById('main-content');
+      if (activeTab === 'workout') renderWorkoutTab(main);
+      else if (activeTab === 'stages') renderStagesTab(main);
+      else if (activeTab === 'deck') renderDeckTab(main);
+      else renderCoachTab(main);
+    }
+
+    /* =========================================================================
+       TAB 1: WORKOUT
+       ========================================================================= */
+    function render3SetStepper() {
+      const steps = [
+        { num: 1, label: 'Set 1: Form' },
+        { num: 2, label: 'Set 2: Recall' },
+        { num: 3, label: 'Set 3: Finisher' }
+      ];
+      return `
+        <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+          ${steps.map(st => {
+            const isActive = workout.setNum === st.num;
+            const isDone = workout.setNum > st.num || workout.phase === 'stage_complete';
+            const cls = isActive
+              ? 'bg-[#C6F135]/15 border-[#C6F135] text-[#C6F135]'
+              : isDone
+                ? 'bg-[#161A23] border-[#C6F135]/40 text-[#F8FAFC]'
+                : 'bg-[#161A23] border-[#262C3B] text-[#94A3B8]';
+            return `
+              <div class="px-2 py-1.5 rounded-xl border text-center text-[10px] font-black tracking-tight ${cls}">
+                ${isDone ? '✓ ' : ''}${st.label}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderBarbellSVG(completedCount, totalCount, isFinisher = false) {
+      const accent = '#C6F135';
+      const leftPlates = totalCount === 2
+        ? (completedCount >= 1
+            ? `<rect x="34" y="10" width="16" height="40" rx="4" fill="${accent}" class="plate-pop"/>`
+            : `<rect x="34" y="10" width="16" height="40" rx="4" fill="#161A23" stroke="#262C3B" stroke-width="1.5"/>`)
+        : [0, 1].map(i => completedCount > i
+            ? `<rect x="${42 - i * 16}" y="${12 + i * 3}" width="11" height="${36 - i * 6}" rx="3" fill="${accent}" class="plate-pop"/>`
+            : `<rect x="${42 - i * 16}" y="${12 + i * 3}" width="11" height="${36 - i * 6}" rx="3" fill="#161A23" stroke="#262C3B" stroke-width="1.5"/>`
+          ).join('');
+
+      const rightPlates = totalCount === 2
+        ? (completedCount >= 2
+            ? `<rect x="270" y="10" width="16" height="40" rx="4" fill="${accent}" class="plate-pop"/>`
+            : `<rect x="270" y="10" width="16" height="40" rx="4" fill="#161A23" stroke="#262C3B" stroke-width="1.5"/>`)
+        : [2, 3].map((idx, i) => completedCount > idx
+            ? `<rect x="${267 + i * 16}" y="${12 + i * 3}" width="11" height="${36 - i * 6}" rx="3" fill="${accent}" class="plate-pop"/>`
+            : `<rect x="${267 + i * 16}" y="${12 + i * 3}" width="11" height="${36 - i * 6}" rx="3" fill="#161A23" stroke="#262C3B" stroke-width="1.5"/>`
+          ).join('');
+
+      const setTitle = workout.setNum === 1
+        ? 'SET 1: Form Check'
+        : workout.setNum === 2
+          ? 'SET 2: Active Recall'
+          : 'SET 3: Real-Life Finisher';
+
+      return `
+        <div class="bg-[#161A23] border border-[#262C3B] rounded-2xl px-4 py-2.5 mb-3.5">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-black uppercase tracking-wider text-[#F8FAFC]">${setTitle}</span>
+            <span class="text-[11px] font-black text-[#C6F135]">${completedCount}/${totalCount} Reps</span>
+          </div>
+          <svg viewBox="0 0 320 60" class="w-full h-11">
+            <rect x="10" y="27" width="300" height="6" rx="3" fill="#334155"/>
+            <rect x="56" y="21" width="6" height="18" rx="2" fill="#94A3B8"/>
+            <rect x="258" y="21" width="6" height="18" rx="2" fill="#94A3B8"/>
+            <rect x="108" y="24" width="104" height="12" rx="6" fill="#0E1015" stroke="#262C3B"/>
+            <text x="160" y="33" text-anchor="middle" font-size="8.5" font-weight="900" fill="${completedCount === totalCount ? '#C6F135' : '#94A3B8'}">
+              ${completedCount === totalCount ? 'FULL BAR LOADED!' : (isFinisher ? 'HEAVY PR PLATES' : 'LOAD PLATES')}
+            </text>
+            ${leftPlates}
+            ${rightPlates}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderWorkoutTab(container) {
+      try {
+        if (quiz.active) {
+          if (quiz.showPlan) renderPlacementPlan(container);
+          else renderPlacementQuestion(container);
+          return;
+        }
+
+        if (workout.setNum === 0) {
+          renderSpacedWarmUp(container);
+          return;
+        }
+
+        const stage = STAGES.find(s => s.id === workout.stageId) || STAGES[0];
+      if (workout.phase === 'between_1_2') {
+        container.innerHTML = `
+          ${render3SetStepper()}
+          <div class="bg-[#161A23] border border-[#262C3B] rounded-3xl p-6 text-center animate-fade-up mt-2">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#38BDF8]/15 border border-[#38BDF8]/40 flex items-center justify-center text-3xl mb-3">💪</div>
+            <span class="text-[10px] font-black uppercase tracking-widest text-[#38BDF8]">SET 1 COMPLETE</span>
+            <h2 class="text-xl font-black text-[#F8FAFC] mt-1 mb-2">Form Check Nailed!</h2>
+            <p class="text-xs text-[#94A3B8] leading-relaxed mb-5">
+              Time for <strong class="text-[#F8FAFC]">Set 2: Active Recall</strong>. No passive flipping—nail all 4 concepts from memory to reach the Real-Life Finisher!
+            </p>
+            <button type="button" onclick="loadSet(2); render();" class="w-full py-4 rounded-2xl bg-[#C6F135] text-[#0E1015] font-black text-sm shadow-lg active:scale-[0.98] transition">
+              Start Set 2: Active Recall →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (workout.phase === 'between_2_3') {
+        container.innerHTML = `
+          ${render3SetStepper()}
+          <div class="bg-[#161A23] border border-[#C6F135]/40 rounded-3xl p-6 text-center animate-fade-up mt-2">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#C6F135]/15 border border-[#C6F135]/40 flex items-center justify-center text-3xl mb-3">🔥</div>
+            <span class="text-[10px] font-black uppercase tracking-widest text-[#C6F135]">SET 2 COMPLETE</span>
+            <h2 class="text-xl font-black text-[#F8FAFC] mt-1 mb-2">Recall Locked In!</h2>
+            <p class="text-xs text-[#94A3B8] leading-relaxed mb-5">
+              Now prove it in the real world. Solve <strong class="text-[#F8FAFC]">2 quick Work &amp; Personal-Life troubleshooting scenarios</strong> to clear ${stage.code}!
+            </p>
+            <button type="button" onclick="loadSet(3); render();" class="w-full py-4 rounded-2xl bg-[#C6F135] text-[#0E1015] font-black text-sm shadow-lg active:scale-[0.98] transition">
+              Start Set 3: Real-Life Finisher →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (workout.phase === 'stage_complete') {
+        const nextStage = workout.newlyUnlockedStage;
+        container.innerHTML = `
+          <div class="relative overflow-hidden bg-[#161A23] border border-[#C6F135]/40 rounded-3xl p-6 text-center animate-fade-up mt-2">
+            <div class="confetti-dot bg-[#C6F135]" style="left:15%; animation-delay:0s;"></div>
+            <div class="confetti-dot bg-[#38BDF8]" style="left:38%; animation-delay:0.3s;"></div>
+            <div class="confetti-dot bg-[#FF5E3A]" style="left:62%; animation-delay:0.6s;"></div>
+            <div class="confetti-dot bg-[#C6F135]" style="left:82%; animation-delay:0.2s;"></div>
+
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-[#C6F135]/20 border border-[#C6F135] flex items-center justify-center text-3xl mb-3">🏆</div>
+            <span class="text-[10px] font-black uppercase tracking-widest text-[#C6F135]">STAGE CLEARED • PR UNLOCKED!</span>
+            <h2 class="text-2xl font-black text-[#F8FAFC] mt-1 mb-1">${stage.title}</h2>
+            <p class="text-xs text-[#94A3B8] mb-4">You crushed Form Check, Active Recall, and Real-Life Troubleshooting.</p>
+
+            <div class="bg-[#38BDF8]/10 border border-[#38BDF8]/30 rounded-2xl p-3 mb-4 text-left">
+              <div class="text-[10px] font-black uppercase tracking-wider text-[#38BDF8] mb-0.5">🧠 Spaced Warm-Up Scheduled</div>
+              <p class="text-xs text-[#F8FAFC]">These 4 cards will automatically pop back up in your 2-Rep Spaced Warm-Up (1d → 3d → 7d → 14d → 30d) so they stick for good.</p>
+            </div>
+
+            ${nextStage ? `
+              <div class="bg-[#0E1015] border border-[#C6F135]/50 rounded-2xl p-4 mb-4">
+                <div class="text-[10px] font-black uppercase tracking-widest text-[#C6F135] mb-1">🔓 NEXT STAGE UNLOCKED</div>
+                <div class="text-base font-black text-[#F8FAFC]">${nextStage.icon} ${nextStage.code}: ${nextStage.title}</div>
+                <p class="text-xs text-[#94A3B8] mt-0.5 mb-3">${nextStage.lift}</p>
+                <button type="button" onclick="startStageWorkout(${nextStage.id}, 1, true)" class="w-full py-3 rounded-xl bg-[#C6F135] text-[#0E1015] font-black text-xs active:scale-[0.98]">
+                  Start ${nextStage.code} →
+                </button>
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="bg-[#0E1015] border border-[#262C3B] rounded-2xl p-3">
+                <div class="text-2xl font-black text-[#C6F135]">3/3</div>
+                <div class="text-[10px] font-bold uppercase text-[#94A3B8]">Sets Cleared</div>
+              </div>
+              <div class="bg-[#0E1015] border border-[#262C3B] rounded-2xl p-3">
+                <div class="text-2xl font-black text-[#FF5E3A]">🔥 ${appState.streak}</div>
+                <div class="text-[10px] font-bold uppercase text-[#94A3B8]">Day Streak</div>
+              </div>
+            </div>
+
+            <button type="button" onclick="switchTab('stages')" class="w-full py-3.5 rounded-2xl bg-[#262C3B] text-[#F8FAFC] font-extrabold text-xs active:scale-[0.98]">
+              Back to All Stages
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const stageBadge = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="px-2.5 py-1 rounded-full bg-[#C6F135]/15 border border-[#C6F135]/30 text-[10px] font-black uppercase tracking-wider text-[#C6F135]">
+            ${stage.icon} ${stage.code}: ${stage.title}
+          </span>
+          <button type="button" onclick="switchTab('stages')" class="text-[11px] font-bold text-[#94A3B8] hover:text-[#F8FAFC] min-h-[32px]">
+            Stages
+          </button>
+        </div>
+      `;
+
+      // SET 1: FORM CHECK
+      if (workout.setNum === 1) {
+        const c = workout.queue[0];
+        if (!c) return;
+        container.innerHTML = `
+          ${stageBadge}
+          ${render3SetStepper()}
+          ${renderBarbellSVG(workout.completedIds.length, 4)}
+
+          <div class="bg-[#161A23] border border-[#262C3B] rounded-3xl p-5 mb-4 animate-fade-up">
+            <div class="text-[10px] font-black uppercase tracking-widest text-[#38BDF8] mb-1">${c.sceneLabel}</div>
+            <h2 class="text-xl font-black text-[#F8FAFC] leading-snug mb-3">${c.title}</h2>
+
+            <div class="bg-[#0E1015] rounded-2xl p-2.5 border border-[#262C3B] mb-3.5 flex justify-center">
+              ${renderConceptSVG(c, false)}
+            </div>
+
+            <p class="text-sm font-semibold text-[#F8FAFC] leading-relaxed mb-3.5">${c.plainSummary}</p>
+
+            <div class="space-y-2.5">
+              <div class="bg-[#38BDF8]/10 border border-[#38BDF8]/30 rounded-xl p-3">
+                <div class="text-[10px] font-black uppercase tracking-wider text-[#38BDF8] mb-0.5">🌍 Everyday Life</div>
+                <p class="text-xs text-[#F8FAFC] leading-snug">${c.everydayAnalogy}</p>
+              </div>
+              <div class="bg-[#C6F135]/10 border border-[#C6F135]/30 rounded-xl p-3">
+                <div class="text-[10px] font-black uppercase tracking-wider text-[#C6F135] mb-0.5">📊 Sales Finance / RevOps</div>
+                <p class="text-xs text-[#F8FAFC] leading-snug">${c.financeAnalogy}</p>
+              </div>
+              ${c.quickTip ? `
+                <div class="pt-0.5">
+                  <button type="button" onclick="toggleSet1Tip()"
+                    class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-full bg-[#0E1015] border ${workout.tipExpanded ? 'border-[#F59E0B] text-[#F59E0B]' : 'border-[#F59E0B]/40 text-[#F59E0B]'} text-[11px] font-extrabold active:scale-[0.99] transition min-h-[40px]">
+                    <span>⚡ Quick Tip • Copilot / Claude / Gemini</span>
+                    <span class="text-xs transition-transform duration-200 ${workout.tipExpanded ? 'rotate-180' : ''}">▾</span>
+                  </button>
+                  ${workout.tipExpanded ? `
+                    <div class="mt-2 bg-[#0E1015] border border-[#F59E0B]/35 rounded-2xl p-3 animate-fade-up space-y-2">
+                      <p class="text-xs text-[#F8FAFC] leading-relaxed">${c.quickTip}</p>
+                      ${c.precisionNote ? `
+                        <div class="pt-2 border-t border-[#262C3B]">
+                          <div class="text-[10px] font-black uppercase tracking-wider text-[#38BDF8] mb-0.5">🔍 Precision Tech Note</div>
+                          <p class="text-[11px] text-[#CBD5E1] leading-relaxed">${c.precisionNote}</p>
+                        </div>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <button type="button" onclick="completeSet1Rep()" class="w-full py-4 rounded-2xl bg-[#C6F135] text-[#0E1015] font-black text-sm shadow-lg active:scale-[0.98] transition">
+            Got the Form → Next Rep (${workout.completedIds.length + 1}/4)
+          </button>
+        `;
+        return;
+      }
+
+      // SET 2: ACTIVE RECALL
+      if (workout.setNum === 2) {
+        const c = workout.queue[0];
+        if (!c) return;
+        const isPick = c.recallType === 'pick';
+        if (isPick && workout.shuffledItemId !== c.id) {
+          prepareShuffledChoices(c.id, c.quickPick, c.answerIndex);
+        }
+
+        container.innerHTML = `
+          ${stageBadge}
+          ${render3SetStepper()}
+          ${renderBarbellSVG(workout.completedIds.length, 4)}
+
+          <div class="bg-[#161A23] border border-[#262C3B] rounded-3xl p-5 mb-4 animate-fade-up">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-black uppercase tracking-widest text-[#FF5E3A]">
+                ${isPick ? '⚡ Quick-Pick Recall' : '🧠 Self-Recall Gate'}
+              </span>
+              ${workout.queue.length > (4 - workout.completedIds.length) ? '<span class="text-[10px] font-black text-[#FF5E3A]">Retry Rep</span>' : ''}
+            </div>
+
+            <div class="bg-[#0E1015] rounded-2xl p-2.5 border border-[#262C3B] mb-3.5 flex justify-center">
+              ${renderConceptSVG(c, !workout.revealed)}
+            </div>
+
+            ${isPick ? renderSet2Pick(c) : renderSet2Gate(c)}
+
+            ${workout.missed ? `
+              <div class="mt-3.5 bg-[#FF5E3A]/15 border border-[#FF5E3A]/50 rounded-2xl p-3.5 animate-fade-up">
+                <div class="text-[10px] font-black uppercase tracking-wider text-[#FF5E3A] mb-1">💡 Form Cue (Re-queued at end of Set 2)</div>
+                <p class="text-xs text-[#F8FAFC] mb-1.5"><strong>🌍 Everyday:</strong> ${c.everydayAnalogy}</p>
+                <p class="text-xs text-[#F8FAFC] mb-3"><strong>📊 RevOps:</strong> ${c.financeAnalogy}</p>
+                <button type="button" onclick="requeueSet2Rep()" class="w-full py-3 rounded-xl bg-[#FF5E3A] text-white font-black text-xs active:scale-[0.98]">
+                  Got It — Re-Queue Rep →
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      // SET 3: REAL-LIFE TROUBLESHOOTING FINISHER
+      if (workout.setNum === 3) {
+        const sc = workout.queue[0];
+        if (!sc) return;
+        if (workout.shuffledItemId !== sc.id) {
+          prepareShuffledChoices(sc.id, sc.choices, -1);
+        }
+
+        container.innerHTML = `
+          ${stageBadge}
+          ${render3SetStepper()}
+          ${renderBarbellSVG(workout.completedIds.length, 2, true)}
+
+          <div class="bg-[#161A23] border border-[#262C3B] rounded-3xl p-5 mb-4 animate-fade-up">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${sc.badge.includes('WORK') ? 'bg-[#38BDF8]/15 text-[#38BDF8] border border-[#38BDF8]/30' : 'bg-[#C6F135]/15 text-[#C6F135] border border-[#C6F135]/30'}">
+                ${sc.badge}
+              </span>
+              <span class="text-[10px] font-black uppercase tracking-wider text-[#FF5E3A]">Real-Life Finisher</span>
+            </div>
+
+            <h2 class="text-base font-black text-[#F8FAFC] mb-2">${sc.title}</h2>
+            <p class="text-xs text-[#CBD5E1] leading-relaxed bg-[#0E1015] border border-[#262C3B] rounded-2xl p-3.5 mb-4">
+              ${sc.situation}
+            </p>
+
+            <div class="space-y-2.5">
+              ${workout.shuffledChoices.map((ch, idx) => {
+                let cls = 'bg-[#0E1015] border-[#262C3B] text-[#F8FAFC]';
+                if (workout.revealed) {
+                  if (ch.isCorrect) cls = 'bg-[#C6F135]/20 border-[#C6F135] text-[#C6F135]';
+                  else if (idx === workout.selectedChoice) cls = 'bg-[#FF5E3A]/20 border-[#FF5E3A] text-[#FF5E3A]';
+                  else cls = 'bg-[#0E1015] border-[#262C3B] text-[#94A3B8] opacity-50';
+                }
+                return `
+                  <button type="button" onclick="submitSet3Choice(${idx})" ${workout.revealed ? 'disabled' : ''}
+                    class="choice-btn w-full text-left px-4 py-3.5 rounded-2xl border text-xs font-bold leading-snug transition active:scale-[0.99] ${cls}">
+                    ${ch.text}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${workout.revealed && !workout.missed ? `
+              <div class="mt-4 bg-[#C6F135]/15 border border-[#C6F135]/50 rounded-2xl p-3.5 animate-fade-up">
+                <div class="text-[10px] font-black uppercase tracking-wider text-[#C6F135] mb-1">✅ Coach’s Diagnosis</div>
+                <p class="text-xs text-[#F8FAFC] leading-relaxed mb-3">${sc.diagnosis}</p>
+                <button type="button" onclick="advanceSet3Rep()" class="w-full py-3.5 rounded-xl bg-[#C6F135] text-[#0E1015] font-black text-xs shadow-lg active:scale-[0.98]">
+                  Lock Heavy PR Plate →
+                </button>
+              </div>
+            ` : ''}
+
+            ${workout.missed ? `
+              <div class="mt-4 bg-[#FF5E3A]/15 border border-[#FF5E3A]/50 rounded-2xl p-3.5 animate-fade-up">
+                <div class="text-[10px] font-black uppercase tracking-wider text-[#FF5E3A] mb-1">⚠️ Form Check</div>
+                <p class="text-xs text-[#F8FAFC] leading-relaxed mb-3">${workout.wrongCueText}</p>
+                <button type="button" onclick="requeueSet3Rep()" class="w-full py-3 rounded-xl bg-[#FF5E3A] text-white font-black text-xs active:scale-[0.98]">
+                  Got It — Retry Scenario →
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        }
+      } catch (err) {
+        console.error('Workout tab render error, recovering to Set 1:', err);
+        workout.stageId = getCurrentStageId();
+        loadSet(1);
+        const c = workout.queue[0];
+        if (c) {
+          renderWorkoutTab(container);
+        }
+      }
+    }
+
+    /* =========================================================================
+       2-REP SPACED WARM-UP
+       ========================================================================= */
+    function renderSpacedWarmUp(container) {
+      const item = workout.warmUpQueue[0];
+      if (!item) { loadSet(1); render(); return; }
+      const c = item.card;
+      const isPick = item.mode === 'pick' && Array.isArray(c.quickPick) && c.quickPick.length > 0;
+      if (isPick && workout.shuffledItemId !== 'wu-' + c.id) {
+        prepareShuffledChoices('wu-' + c.id, c.quickPick, c.answerIndex);
+      }
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2.5 py-1 rounded-full bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[10px] font-black uppercase tracking-wider text-[#38BDF8]">
+              🔥 2-Rep Spaced Warm-Up (${workout.warmUpDone + 1}/2)
+            </span>
+            <span class="px-2 py-1 rounded-full bg-[#161A23] border border-[#262C3B] text-[10px] font-bold text-[#94A3B8]">
+              Up Next: Stage ${workout.stageId}
+            </span>
+          </div>
+          <button type="button" onclick="skipWarmUp()" class="text-[11px] font-bold text-[#94A3B8] hover:text-[#F8FAFC] min-h-[32px] shrink-0">
+            Skip Warm-Up →
+          </button>
+        </div>
+
+        <div class="bg-[#161A23] border border-[#38BDF8]/40 rounded-3xl p-5 mb-4 animate-fade-up">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${item.reason.includes('DUE') ? 'bg-[#FF5E3A]/20 text-[#FF5E3A]' : 'bg-[#38BDF8]/20 text-[#38BDF8]'}">
+              ${item.reason}
+            </span>
+            <span class="text-[10px] font-bold text-[#94A3B8]">Stage ${c.stage} Card</span>
+          </div>
+
+          <div class="bg-[#0E1015] rounded-2xl p-2.5 border border-[#262C3B] mb-3.5 flex justify-center">
+            ${renderConceptSVG(c, !workout.revealed)}
+          </div>
+
+          ${isPick ? `
+            <h3 class="text-sm font-extrabold text-[#F8FAFC] leading-snug mb-3.5">${c.recallPrompt}</h3>
+            <div class="space-y-2.5">
+              ${workout.shuffledChoices.map((ch, idx) => {
+                let cls = 'bg-[#0E1015] border-[#262C3B] text-[#F8FAFC]';
+                if (workout.revealed) {
+                  if (ch.isCorrect) cls = 'bg-[#38BDF8]/20 border-[#38BDF8] text-[#38BDF8]';
+                  else if (idx === workout.selectedChoice) cls = 'bg-[#FF5E3A]/20 border-[#FF5E3A] text-[#FF5E3A]';
+                  else cls = 'bg-[#0E1015] border-[#262C3B] text-[#94A3B8] opacity-50';
+                }
+                return `
+                  <button type="button" onclick="submitWarmUpPick(${idx})" ${workout.revealed ? 'disabled' : ''}
+                    class="choice-btn w-full text-left px-4 py-3 rounded-2xl border text-xs font-bold transition active:scale-[0.99] ${cls}">
+                    ${ch.text}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            ${!workout.revealed ? `
+              <h3 class="text-sm font-extrabold text-[#F8FAFC] leading-snug mb-3">${c.recallPrompt}</h3>
+              <p class="text-[11px] text-[#94A3B8] mb-3">Picture the answer in your head first, then reveal and grade yourself.</p>
+              <button type="button" onclick="workout.revealed = true; render();" class="w-full py-3.5 rounded-2xl bg-[#38BDF8] text-[#0E1015] font-black text-sm active:scale-[0.98]">
+                Reveal &amp; Grade Myself 👁️
+              </button>
+            ` : `
+              <div class="bg-[#0E1015] border border-[#38BDF8]/40 rounded-2xl p-3.5 mb-3.5 animate-fade-up">
+                <div class="text-[10px] font-black uppercase tracking-wider text-[#38BDF8] mb-1">${c.title}</div>
+                <p class="text-xs font-semibold text-[#F8FAFC] leading-relaxed">${c.plainSummary}</p>
+              </div>
+              ${!workout.missed ? `
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button type="button" onclick="gradeWarmUp(false)" class="py-3 rounded-2xl bg-[#0E1015] border border-[#FF5E3A]/50 text-[#FF5E3A] font-black text-xs active:scale-95">
+                    Missed It 🥵
+                  </button>
+                  <button type="button" onclick="gradeWarmUp(true)" class="py-3 rounded-2xl bg-[#38BDF8] text-[#0E1015] font-black text-xs shadow-md active:scale-95">
+                    Nailed It 💪
+                  </button>
+                </div>
+              ` : ''}
+            `}
+          `}
+
+          ${workout.revealed && !workout.missed && isPick ? `
+            <div class="mt-3.5 bg-[#38BDF8]/15 border border-[#38BDF8]/40 rounded-2xl p-3 flex items-center justify-between animate-fade-up">
+              <span class="text-xs font-black text-[#38BDF8]">✨ Interval Upgraded → ${appState.srs[c.id]?.intervalDays || 3}d!</span>
+              <button type="button" onclick="nextWarmUpRep()" class="px-4 py-2 rounded-xl bg-[#38BDF8] text-[#0E1015] font-black text-xs active:scale-95">
+                Next →
+              </button>
+            </div>
+          ` : ''}
+
+          ${workout.missed ? `
+            <div class="mt-3.5 bg-[#FF5E3A]/15 border border-[#FF5E3A]/50 rounded-2xl p-3.5 animate-fade-up">
+              <div class="text-[10px] font-black uppercase tracking-wider text-[#FF5E3A] mb-1">💡 Form Cue (Reset to 1d review)</div>
+              <p class="text-xs text-[#F8FAFC] mb-2.5"><strong>🌍 Everyday:</strong> ${c.everydayAnalogy}</p>
+              <button type="button" onclick="nextWarmUpRep()" class="w-full py-3 rounded-xl bg-[#FF5E3A] text-white font-black text-xs active:scale-[0.98]">
+                Got It — Continue →
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function submitWarmUpPick(idx) {
+      clearActiveFocus();
+      const item = workout.warmUpQueue[0];
+      const chosen = workout.shuffledChoices[idx];
+      workout.selectedChoice = idx;
+      workout.revealed = true;
+      if (chosen && chosen.isCorrect) {
+        workout.missed = false;
+        recordSRSResult(item.card.id, true);
+        saveState();
+        showToast('🧠 Warm-Up Nailed!');
+      } else {
+        workout.missed = true;
+        recordSRSResult(item.card.id, false);
+        saveState();
+      }
+      render();
+    }
+
+    function gradeWarmUp(nailed) {
+      clearActiveFocus();
+      const item = workout.warmUpQueue[0];
+      recordSRSResult(item.card.id, nailed);
+      saveState();
+      if (nailed) {
+        showToast(`🧠 Interval → ${appState.srs[item.card.id].intervalDays}d!`);
+        nextWarmUpRep();
+      } else {
+        workout.missed = true;
+        render();
+      }
+    }
+
+    function nextWarmUpRep() {
+      clearActiveFocus();
+      workout.warmUpQueue.shift();
+      workout.warmUpDone++;
+      workout.revealed = false;
+      workout.missed = false;
+      workout.selectedChoice = null;
+      workout.shuffledChoices = [];
+      workout.shuffledItemId = null;
+
+      if (workout.warmUpQueue.length === 0) {
+        showToast('🔥 Warm-Up Done! Starting Set 1');
+        loadSet(1);
+      } else {
+        const next = workout.warmUpQueue[0];
+        if (next.mode === 'pick' && Array.isArray(next.card.quickPick) && next.card.quickPick.length > 0) {
+          prepareShuffledChoices('wu-' + next.card.id, next.card.quickPick, next.card.answerIndex);
+        }
+      }
+      render();
+    }
+
+    function skipWarmUp() {
+      clearActiveFocus();
+      loadSet(1);
+      render();
+    }
+
+    function toggleSet1Tip() {
+      clearActiveFocus();
+      workout.tipExpanded = !workout.tipExpanded;
+      render();
+    }
+
+    function completeSet1Rep() {
+      clearActiveFocus();
+      workout.tipExpanded = false;
+      const c = workout.queue.shift();
+      if (c && !workout.completedIds.includes(c.id)) workout.completedIds.push(c.id);
+      if (workout.queue.length === 0) workout.phase = 'between_1_2';
+      render();
+    }
+
+    function renderSet2Pick(c) {
+      return `
+        <h3 class="text-sm font-extrabold text-[#F8FAFC] leading-snug mb-3.5">${c.recallPrompt}</h3>
+        <div class="space-y-2.5">
+          ${workout.shuffledChoices.map((ch, idx) => {
+            let cls = 'bg-[#0E1015] border-[#262C3B] text-[#F8FAFC]';
+            if (workout.revealed) {
+              if (ch.isCorrect) cls = 'bg-[#C6F135]/20 border-[#C6F135] text-[#C6F135]';
+              else if (idx === workout.selectedChoice) cls = 'bg-[#FF5E3A]/20 border-[#FF5E3A] text-[#FF5E3A]';
+              else cls = 'bg-[#0E1015] border-[#262C3B] text-[#94A3B8] opacity-50';
+            }
+            return `
+              <button type="button" onclick="submitSet2Pick(${idx})" ${workout.revealed ? 'disabled' : ''}
+                class="choice-btn w-full text-left px-4 py-3 rounded-2xl border text-xs font-bold transition active:scale-[0.99] ${cls}">
+                ${ch.text}
+              </button>
+            `;
+          }).join('')}
+        </div>
+        ${workout.revealed && !workout.missed ? `
+          <button type="button" onclick="advanceSet2Rep()" class="mt-4 w-full py-3.5 rounded-2xl bg-[#C6F135] text-[#0E1015] font-black text-sm shadow-lg active:scale-[0.98]">
+            🔥 Nailed It! Load Plate →
+          </button>
+        ` : ''}
+      `;
+    }
+
+    function renderSet2Gate(c) {
+      if (!workout.revealed) {
+        return `
+          <h3 class="text-sm font-extrabold text-[#F8FAFC] leading-snug mb-3">${c.recallPrompt}</h3>
+          <p class="text-[11px] text-[#94A3B8] mb-3">Think of the answer first—no passive flipping!</p>
+          <button type="button" onclick="workout.revealed = true; render();" class="w-full py-3.5 rounded-2xl bg-[#C6F135] text-[#0E1015] font-black text-sm active:scale-[0.98]">
+            Reveal &amp; Grade Myself 👁️
+          </button>
+        `;
+      }
+      return `
+        <div class="bg-[#0E1015] border border-[#C6F135]/40 rounded-2xl p-3.5 mb-3.5 animate-fade-up">
+          <div class="text-[10px] font-black uppercase tracking-wider text-[#C6F135] mb-1">Answer: ${c.title}</div>
+          <p class="text-xs font-semibold text-[#F8FAFC] leading-relaxed">${c.recallExpected}</p>
+        </div>
+        ${!workout.missed ? `
+          <p class="text-[11px] font-bold text-[#94A3B8] text-center mb-2.5">Be honest with your coach—did you nail it?</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="workout.missed = true; render();" class="py-3 px-2 rounded-2xl bg-[#0E1015] border border-[#FF5E3A]/50 text-[#FF5E3A] font-black text-xs active:scale-95">
+              Missed It 🥵
+            </button>
+            <button type="button" onclick="advanceSet2Rep()" class="py-3 px-2 rounded-2xl bg-[#C6F135] text-[#0E1015] font-black text-xs shadow-md active:scale-95">
+              Nailed It 💪
+            </button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function submitSet2Pick(idx) {
+      clearActiveFocus();
+      const chosen = workout.shuffledChoices[idx];
+      workout.selectedChoice = idx;
+      workout.revealed = true;
+      if (chosen && chosen.isCorrect) {
+        workout.missed = false;
+        showToast('🔥 Spot on!');
+      } else {
+        workout.missed = true;
+        showToast('🥵 Form Cue unlocked!');
+      }
+      render();
+    }
+
+    function requeueSet2Rep() {
+      clearActiveFocus();
+      const missed = workout.queue.shift();
+      workout.queue.push(missed);
+      workout.revealed = false;
+      workout.missed = false;
+      workout.selectedChoice = null;
+      workout.shuffledChoices = [];
+      workout.shuffledItemId = null;
+      if (workout.queue[0]?.recallType === 'pick') {
+        prepareShuffledChoices(workout.queue[0].id, workout.queue[0].quickPick, workout.queue[0].answerIndex);
+      }
+      render();
+    }
+
+    function advanceSet2Rep() {
+      clearActiveFocus();
+      const nailed = workout.queue.shift();
+      if (nailed) {
+        if (!workout.completedIds.includes(nailed.id)) workout.completedIds.push(nailed.id);
+        recordSRSResult(nailed.id, true);
+      }
+      workout.revealed = false;
+      workout.missed = false;
+      workout.selectedChoice = null;
+      workout.shuffledChoices = [];
+      workout.shuffledItemId = null;
+      saveState();
+
+      if (workout.queue.length === 0) {
+        workout.phase = 'between_2_3';
+      } else if (workout.queue[0]?.recallType === 'pick') {
+        prepareShuffledChoices(workout.queue[0].id, workout.queue[0].quickPick, workout.queue[0].answerIndex);
+      }
+      render();
+    }
+
+    function submitSet3Choice(idx) {
+      clearActiveFocus();
+      const chosen = workout.shuffledChoices[idx];
+      workout.selectedChoice = idx;
+      workout.revealed = true;
+      if (chosen && chosen.isCorrect) {
+        workout.missed = false;
+        showToast('✅ Great call!');
+      } else {
+        workout.missed = true;
+        workout.wrongCueText = chosen?.cue || 'That won’t solve the root cause—check the underlying system!';
+      }
+      render();
+    }
+
+    function requeueSet3Rep() {
+      clearActiveFocus();
+      const missed = workout.queue.shift();
+      workout.queue.push(missed);
+      workout.revealed = false;
+      workout.missed = false;
+      workout.selectedChoice = null;
+      workout.shuffledChoices = [];
+      workout.shuffledItemId = null;
+      if (workout.queue[0]) prepareShuffledChoices(workout.queue[0].id, workout.queue[0].choices, -1);
+      render();
+    }
+
+    function advanceSet3Rep() {
+      clearActiveFocus();
+      const solved = workout.queue.shift();
+      if (solved && !workout.completedIds.includes(solved.id)) workout.completedIds.push(solved.id);
+      workout.revealed = false;
+      workout.missed = false;
+      workout.selectedChoice = null;
+      workout.shuffledChoices = [];
+      workout.shuffledItemId = null;
+
+      if (workout.queue.length === 0) {
+        appState.stageStatus[workout.stageId] = 'completed';
+        const nextId = workout.stageId + 1;
+        if (nextId <= STAGES.length && appState.stageStatus[nextId] === 'locked') {
+          appState.stageStatus[nextId] = 'unlocked';
+          workout.newlyUnlockedStage = STAGES.find(s => s.id === nextId);
+        }
+        const today = new Date().toDateString();
+        if (appState.lastWorkoutDate !== today) {
+          appState.streak += 1;
+          appState.lastWorkoutDate = today;
+        }
+        workout.phase = 'stage_complete';
+        if (timerRunning) toggleTimer();
+        saveState();
+      } else {
+        prepareShuffledChoices(workout.queue[0].id, workout.queue[0].choices, -1);
+      }
+      render();
+    }
+
+    /* =========================================================================
+       60-SECOND PLACEMENT QUIZ (10 QUESTIONS — 2 PER STAGE)
+       ========================================================================= */
+    function renderPlacementQuestion(container) {
+      clearActiveFocus();
+      const q = PLACEMENT_QUIZ[quiz.index];
+      if (!quiz.shuffledChoices || quiz.shuffledChoices.length === 0) prepareQuizChoices();
+      const pct = Math.round(((quiz.index + 1) / PLACEMENT_QUIZ.length) * 100);
+
+      container.innerHTML = `
+        <div class="animate-fade-up">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-black uppercase tracking-wider text-[#C6F135]">Assessment ${quiz.index + 1} of ${PLACEMENT_QUIZ.length}</span>
+            <button type="button" onclick="skipPlacementQuiz()" class="text-[11px] font-bold text-[#94A3B8] hover:text-[#F8FAFC] min-h-[32px]">Skip Quiz</button>
+          </div>
+          <div class="w-full h-2 bg-[#161A23] rounded-full overflow-hidden mb-5">
+            <div class="h-full bg-[#C6F135] rounded-full transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+
+          <div class="bg-[#161A23] border border-[#262C3B] rounded-3xl p-5 mb-4">
+            <div class="text-[10px] font-black uppercase tracking-widest text-[#38BDF8] mb-2">60-Second Placement Quiz</div>
+            <h2 class="text-base font-black text-[#F8FAFC] leading-snug mb-5">${q.question}</h2>
+
+            <div class="space-y-2.5">
+              ${quiz.shuffledChoices.map((c, idx) => `
+                <button type="button" onclick="answerPlacement(${idx})"
+                  class="choice-btn w-full text-left px-4 py-3.5 rounded-2xl bg-[#0E1015] border border-[#262C3B] text-xs font-bold text-[#F8FAFC] active:scale-[0.99] transition">
+                  ${c.text}
+                </button>
+              `).join('')}
+
+              <button type="button" onclick="answerPlacement(-1)"
+                class="choice-btn w-full text-center px-4 py-3.5 rounded-2xl bg-[#FF5E3A]/10 border border-[#FF5E3A]/40 text-xs font-extrabold text-[#FF5E3A] active:scale-[0.99] transition">
+                No idea yet 🤷‍♀️ (Teach me!)
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerPlacement(choiceIdx) {
+      clearActiveFocus();
+      const q = PLACEMENT_QUIZ[quiz.index];
+      const chosen = choiceIdx >= 0 ? quiz.shuffledChoices[choiceIdx] : null;
+      if (chosen && chosen.isCorrect) {
+        quiz.scores[q.stage] = (quiz.scores[q.stage] || 0) + 1;
+      }
+      if (quiz.index < PLACEMENT_QUIZ.length - 1) {
+        quiz.index++;
+        prepareQuizChoices();
+      } else {
+        appState.placementQuizDone = true;
+        appState.quizScores = { ...quiz.scores };
+        STAGES.forEach(s => {
+          if ((quiz.scores[s.id] || 0) === 2 && appState.stageStatus[s.id] === 'locked') {
+            appState.stageStatus[s.id] = 'unlocked';
+          }
+        });
+        saveState();
+        quiz.showPlan = true;
+      }
+      render();
+    }
+
+    function skipPlacementQuiz() {
+      appState.placementQuizDone = true;
+      saveState();
+      startStageWorkout(1, 1, true);
+    }
+
+    function renderPlacementPlan(container) {
+      let recStageId = 1;
+      let lowest = 3;
+      STAGES.forEach(s => {
+        const sc = appState.quizScores[s.id] || 0;
+        if (sc < lowest) { lowest = sc; recStageId = s.id; }
+      });
+      const recStage = STAGES.find(s => s.id === recStageId);
+
+      container.innerHTML = `
+        <div class="animate-fade-up">
+          <div class="text-center mb-4">
+            <div class="text-3xl mb-1">📋</div>
+            <h2 class="text-xl font-black text-[#F8FAFC]">Your Personalized Training Plan</h2>
+            <p class="text-xs text-[#94A3B8]">Stages where you scored 2/2 are unlocked automatically.</p>
+          </div>
+
+          <div class="space-y-2.5 mb-5">
+            ${STAGES.map(s => {
+              const sc = appState.quizScores[s.id] || 0;
+              const status = sc === 0
+                ? { label: 'Priority Lift — Start Here', color: 'text-[#FF5E3A] bg-[#FF5E3A]/15 border-[#FF5E3A]/40' }
+                : sc === 1
+                  ? { label: 'Form Check Needed', color: 'text-[#38BDF8] bg-[#38BDF8]/15 border-[#38BDF8]/40' }
+                  : { label: 'Unlocked! Ready for PRs', color: 'text-[#C6F135] bg-[#C6F135]/15 border-[#C6F135]/40' };
+              const isRec = s.id === recStageId;
+
+              return `
+                <div class="bg-[#161A23] border ${isRec ? 'border-[#C6F135]' : 'border-[#262C3B]'} rounded-2xl p-3.5">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-black text-[#F8FAFC]">${s.icon} ${s.code}: ${s.title}</span>
+                    <span class="text-xs font-black text-[#94A3B8]">${sc}/2</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${status.color}">${status.label}</span>
+                    ${isRec ? '<span class="text-[10px] font-black text-[#C6F135]">★ RECOMMENDED</span>' : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <button type="button" onclick="startStageWorkout(${recStage.id}, 1, true)" class="w-full py-4 rounded-2xl bg-[#C6F135] text-[#0E1015] font-black text-sm shadow-lg active:scale-[0.98] transition">
+            Start Stage ${recStage.id} Workout →
+          </button>
+        </div>
+      `;
+    }
+
+    function retakePlacementQuiz() {
+      clearActiveFocus();
+      quiz = { active: true, index: 0, scores: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, showPlan: false, shuffledChoices: [] };
+      prepareQuizChoices();
+      switchTab('workout');
+    }
+
+    /* =========================================================================
+       TAB 2: STAGES (5 STAGES, RETAKE QUIZ, OVERRIDE, BACKUP/RESTORE)
+       ========================================================================= */
+    function renderStagesTab(container) {
+      const dueCount = getDueCardsCount();
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-lg font-black text-[#F8FAFC] uppercase tracking-tight">Training Stages</h2>
+            <p class="text-xs text-[#94A3B8]">Clear Set 3 Finisher to unlock the next lift</p>
+          </div>
+          <button type="button" onclick="retakePlacementQuiz()" class="px-3 py-2 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[#38BDF8] text-[11px] font-black active:scale-95">
+            Retake Quiz
+          </button>
+        </div>
+
+        ${dueCount > 0 ? `
+          <div class="bg-[#38BDF8]/10 border border-[#38BDF8]/40 rounded-2xl p-3.5 mb-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-black text-[#38BDF8]">⏰ ${dueCount} Card${dueCount > 1 ? 's' : ''} Due for Spaced Review</div>
+              <div class="text-[10px] text-[#94A3B8]">Auto-queued in your next 2-Rep Warm-Up</div>
+            </div>
+            <button type="button" onclick="deckFilter='due'; switchTab('deck');" class="px-3 py-1.5 rounded-xl bg-[#38BDF8] text-[#0E1015] text-[11px] font-black min-h-[34px]">
+              View
+            </button>
+          </div>
+        ` : ''}
+
+        <!-- Coach Override Toggle -->
+        <div class="bg-[#161A23] border border-[#262C3B] rounded-2xl p-3.5 mb-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold text-[#F8FAFC]">🔓 Coach Override: Unlock All Stages</div>
+            <div class="text-[10px] text-[#94A3B8]">Jump freely into any stage anytime</div>
+          </div>
+          <button type="button" onclick="toggleCoachOverride()" class="w-12 h-7 rounded-full p-1 transition min-h-[28px] ${appState.coachOverride ? 'bg-[#C6F135]' : 'bg-[#262C3B]'}">
+            <div class="w-5 h-5 rounded-full bg-[#0E1015] transition-transform ${appState.coachOverride ? 'translate-x-5' : 'translate-x-0'}"></div>
+          </button>
+        </div>
+
+        <div class="space-y-3.5 mb-5">
+          ${STAGES.map(s => {
+            const unlocked = isStageUnlocked(s.id);
+            const concepts = getStageConcepts(s.id);
+            const masteredCount = concepts.filter(c => appState.srs[c.id]?.mastered).length;
+            const pct = Math.round((masteredCount / concepts.length) * 100);
+            const cleared = appState.stageStatus[s.id] === 'completed';
+
+            return `
+              <div class="bg-[#161A23] border ${unlocked ? 'border-[#262C3B]' : 'border-[#262C3B]/60 opacity-70'} rounded-3xl p-4">
+                <div class="flex items-start justify-between mb-2">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span>${unlocked ? s.icon : '🔒'}</span>
+                      <span class="text-[10px] font-black uppercase tracking-widest ${unlocked ? 'text-[#C6F135]' : 'text-[#94A3B8]'}">${s.code} • ${s.lift}</span>
+                    </div>
+                    <h3 class="text-base font-black text-[#F8FAFC]">${s.title}</h3>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${cleared ? 'bg-[#C6F135]/20 text-[#C6F135]' : 'bg-[#0E1015] text-[#94A3B8]'}">
+                    ${cleared ? '🏆 Cleared' : `${masteredCount}/4 Cards`}
+                  </span>
+                </div>
+
+                <div class="w-full h-1.5 bg-[#0E1015] rounded-full overflow-hidden mb-3.5">
+                  <div class="h-full bg-[#C6F135] rounded-full transition-all" style="width:${pct}%"></div>
+                </div>
+
+                ${unlocked ? `
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="startStageWorkout(${s.id}, 1, true)" class="py-2.5 rounded-xl bg-[#0E1015] border border-[#262C3B] text-[#F8FAFC] text-[11px] font-extrabold active:scale-95">
+                      Full Workout
+                    </button>
+                    <button type="button" onclick="startStageWorkout(${s.id}, 2, false)" class="py-2.5 rounded-xl bg-[#0E1015] border border-[#262C3B] text-[#38BDF8] text-[11px] font-extrabold active:scale-95">
+                      Set 2: Recall
+                    </button>
+                    <button type="button" onclick="startStageWorkout(${s.id}, 3, false)" class="py-2.5 rounded-xl bg-[#C6F135] text-[#0E1015] text-[11px] font-black active:scale-95">
+                      Set 3: PR 🔥
+                    </button>
+                  </div>
+                ` : `
+                  <div class="text-center py-2 rounded-xl bg-[#0E1015] text-[11px] font-bold text-[#94A3B8]">
+                    Clear Stage ${s.id - 1} Set 3 to Unlock
+                  </div>
+                `}
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Compact Backup / Restore Progress & Reset -->
+        <div class="bg-[#161A23] border border-[#262C3B] rounded-2xl p-3.5 mb-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold text-[#F8FAFC]">💾 Backup / Restore Progress</div>
+            <div class="text-[10px] text-[#94A3B8]">Save or move your streak &amp; cards</div>
+          </div>
+          <button type="button" onclick="openBackupModal()" class="px-3.5 py-2 rounded-xl bg-[#262C3B] text-[#F8FAFC] text-[11px] font-extrabold active:scale-95">
+            Open
+          </button>
+        </div>
+
+        <div class="text-center pt-1">
+          <button type="button" onclick="openResetModal()" class="text-[11px] font-bold text-[#94A3B8] hover:text-[#FF5E3A] underline underline-offset-4">
+            Reset Workout Progress
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleCoachOverride() {
+      appState.coachOverride = !appState.coachOverride;
+      saveState();
+      render();
+      showToast(appState.coachOverride ? 'All 5 Stages Unlocked!' : 'Progression Mode Active');
+    }
+
+    function openBackupModal() {
+      document.getElementById('backup-json').value = JSON.stringify(appState);
+      const m = document.getElementById('backup-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeBackupModal() {
+      const m = document.getElementById('backup-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function copyBackupJSON() {
+      const ta = document.getElementById('backup-json');
+      ta.value = JSON.stringify(appState);
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('📋 Backup code copied!');
+      } catch (e) {
+        showToast('Select and copy the text box');
+      }
+    }
+
+    function restoreBackupJSON() {
+      const raw = document.getElementById('backup-json').value.trim();
+      if (!raw) { showToast('Paste a backup code first'); return; }
+      try {
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        appState = {
+          ...base,
+          ...parsed,
+          quizScores: { ...base.quizScores, ...(parsed.quizScores || {}) },
+          stageStatus: { ...base.stageStatus, ...(parsed.stageStatus || {}) }
+        };
+        saveState();
+        closeBackupModal();
+        showToast('✅ Progress restored!');
+        render();
+      } catch (e) {
+        showToast('⚠️ Invalid backup JSON');
+      }
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmResetProgress() {
+      const keepCustom = appState.customCards;
+      const keepCoach = appState.coachQuestions;
+      appState = defaultState();
+      appState.customCards = keepCustom;
+      appState.coachQuestions = keepCoach;
+      saveState();
+      closeResetModal();
+      retakePlacementQuiz();
+      showToast('Progress reset!');
+    }
+
+    /* =========================================================================
+       TAB 3: VISUAL DECK
+       ========================================================================= */
+    function renderDeckTab(container) {
+      const q = deckSearch.trim().toLowerCase();
+      const now = Date.now();
+      const filtered = getAllConcepts().filter(c => {
+        const matchFilter = deckFilter === 'all'
+          ? true
+          : deckFilter === 'due'
+            ? (appState.srs[c.id]?.mastered && appState.srs[c.id].nextDueAt <= now)
+            : Number(c.stage) === Number(deckFilter);
+        const matchQ = !q
+          || c.title.toLowerCase().includes(q)
+          || (c.everydayAnalogy || '').toLowerCase().includes(q)
+          || (c.financeAnalogy || '').toLowerCase().includes(q);
+        return matchFilter && matchQ;
+      });
+
+      const pills = [
+        { id: 'all', label: 'All (20)' },
+        { id: 'due', label: `⏰ Due Soon (${getDueCardsCount()})` },
+        ...STAGES.map(s => ({ id: String(s.id), label: `${s.icon} S${s.id}` }))
+      ];
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-lg font-black text-[#F8FAFC] uppercase tracking-tight">Visual Deck</h2>
+            <p class="text-xs text-[#94A3B8]">Tap any everyday scene to review</p>
+          </div>
+          <button type="button" onclick="openAddModal()" class="px-3.5 py-2 rounded-xl bg-[#C6F135] text-[#0E1015] text-xs font-black shadow-md active:scale-95">
+            + Add Custom Rep
+          </button>
+        </div>
+
+        <input type="text" value="${escapeHTML(deckSearch)}" oninput="deckSearch = this.value; render();"
+          placeholder="Search food, travel, RevOps, Git..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#161A23] border border-[#262C3B] text-xs text-[#F8FAFC] placeholder-[#94A3B8] mb-3 focus:outline-none focus:border-[#C6F135]" />
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3">
+          ${pills.map(p => `
+            <button type="button" onclick="deckFilter = '${p.id}'; render();"
+              class="px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap min-h-[36px] ${deckFilter === p.id ? 'bg-[#C6F135] text-[#0E1015]' : 'bg-[#161A23] text-[#94A3B8] border border-[#262C3B]'}">
+              ${p.label}
+            </button>
+          `).join('')}
+        </div>
+
+        ${filtered.length === 0 ? `
+          <div class="bg-[#161A23] border border-dashed border-[#262C3B] rounded-3xl p-6 text-center">
+            <div class="text-2xl mb-1">✨</div>
+            <p class="text-xs font-bold text-[#F8FAFC]">No cards match this filter</p>
+            <p class="text-[11px] text-[#94A3B8] mt-1">${deckFilter === 'due' ? 'You’re all caught up on spaced reviews!' : 'Try another search term.'}</p>
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 gap-2.5">
+            ${filtered.map(c => {
+              const srsBadge = getSRSBadge(c.id);
+              return `
+                <div onclick="openInspectModal('${c.id}')" class="bg-[#161A23] border border-[#262C3B] rounded-2xl p-3.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+                  <div class="pr-3">
+                    <div class="flex items-center gap-1.5 mb-1">
+                      <span class="text-[10px] font-black text-[#38BDF8] uppercase">Stage ${c.stage}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${srsBadge.cls}">${srsBadge.label}</span>
+                      ${c.isCustom ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#C6F135]/20 text-[#C6F135]">CUSTOM</span>' : ''}
+                    </div>
+                    <div class="text-sm font-black text-[#F8FAFC]">${c.title}</div>
+                    <div class="text-[11px] text-[#94A3B8]">${c.sceneLabel || (c.plainSummary || '').slice(0, 44)}</div>
+                  </div>
+                  <span class="text-xs font-black text-[#94A3B8]">→</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    /* =========================================================================
+       TAB 4: COACH LOG
+       ========================================================================= */
+    function renderCoachTab(container) {
+      container.innerHTML = `
+        <div class="mb-3">
+          <h2 class="text-lg font-black text-[#F8FAFC] uppercase tracking-tight">Coach Log</h2>
+          <p class="text-xs text-[#94A3B8]">Log fuzzy questions from videos or work &amp; turn them into visual cards</p>
+        </div>
+
+        <form onsubmit="addCoachQuestion(event)" class="flex gap-2 mb-4">
+          <input id="coach-input" type="text" required placeholder="e.g., When do agents share memory?"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#161A23] border border-[#262C3B] text-xs text-[#F8FAFC] placeholder-[#94A3B8] focus:outline-none focus:border-[#C6F135]" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#C6F135] text-[#0E1015] text-xs font-black active:scale-95">Log</button>
+        </form>
+
+        ${appState.coachQuestions.length === 0 ? `
+          <div class="bg-[#161A23] border border-dashed border-[#262C3B] rounded-3xl p-6 text-center">
+            <div class="text-2xl mb-2">🧠</div>
+            <p class="text-xs font-bold text-[#F8FAFC]">No fuzzy questions logged yet</p>
+            <p class="text-[11px] text-[#94A3B8] mt-1">Whenever a video or work moment feels confusing, drop it here.</p>
+          </div>
+        ` : `
+          <div class="space-y-2.5">
+            ${appState.coachQuestions.map(q => {
+              const done = q.resolved || q.converted;
+              return `
+                <div class="bg-[#161A23] border border-[#262C3B] rounded-2xl p-4">
+                  <div class="flex items-start justify-between gap-2 mb-2.5">
+                    <div class="flex items-start gap-2.5">
+                      <button type="button" onclick="toggleResolveCoach('${q.id}')"
+                        class="mt-0.5 w-6 h-6 min-h-[24px] rounded-md border flex items-center justify-center text-xs font-black
+                        ${done ? 'bg-[#C6F135] border-[#C6F135] text-[#0E1015]' : 'border-[#94A3B8] text-transparent'}">✓</button>
+                      <div>
+                        <p class="text-sm font-bold ${done ? 'line-through text-[#94A3B8]' : 'text-[#F8FAFC]'}">${escapeHTML(q.text)}</p>
+                        <span class="text-[10px] text-[#94A3B8]">Logged ${q.date}</span>
+                      </div>
+                    </div>
+                    <button type="button" onclick="deleteCoachQuestion('${q.id}')" class="text-[#94A3B8] hover:text-[#FF5E3A] text-xs min-h-[28px] px-1">✕</button>
+                  </div>
+                  ${q.converted ? `
+                    <span class="text-[11px] font-extrabold text-[#C6F135] pl-8">✓ Converted into Custom Rep</span>
+                  ` : `
+                    <button type="button" onclick="convertCoachToCard('${q.id}')" class="w-full py-2.5 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/30 text-[#38BDF8] font-extrabold text-xs active:scale-[0.98]">
+                      ⚡ Turn into Custom Rep
+                    </button>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function addCoachQuestion(e) {
+      e.preventDefault();
+      const input = document.getElementById('coach-input');
+      const val = input.value.trim();
+      if (!val) return;
+      appState.coachQuestions.unshift({
+        id: 'q-' + Date.now(),
+        text: val,
+        date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+        resolved: false,
+        converted: false
+      });
+      saveState();
+      input.value = '';
+      render();
+      showToast('Logged to Coach!');
+    }
+
+    function toggleResolveCoach(id) {
+      const q = appState.coachQuestions.find(x => x.id === id);
+      if (q) { q.resolved = !q.resolved; saveState(); render(); }
+    }
+
+    function deleteCoachQuestion(id) {
+      appState.coachQuestions = appState.coachQuestions.filter(x => x.id !== id);
+      saveState();
+      render();
+    }
+
+    function convertCoachToCard(id) {
+      const q = appState.coachQuestions.find(x => x.id === id);
+      if (q) openAddModal(q.text, q.id);
+    }
+
+    /* =========================================================================
+       8. MODALS (INSPECT & ADD CUSTOM REP)
+       ========================================================================= */
+    function openInspectModal(id) {
+      const c = getAllConcepts().find(x => x.id === id);
+      if (!c) return;
+      const stage = STAGES.find(s => s.id === Number(c.stage)) || STAGES[0];
+      const srsBadge = getSRSBadge(c.id);
+
+      document.getElementById('inspect-stage').textContent = `${stage.icon} ${stage.code}`;
+      const srsEl = document.getElementById('inspect-srs');
+      srsEl.textContent = srsBadge.label;
+      srsEl.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${srsBadge.cls}`;
+
+      document.getElementById('inspect-title').textContent = c.title;
+      document.getElementById('inspect-simple').textContent = c.plainSummary || c.simple || '';
+      document.getElementById('inspect-svg').innerHTML = renderConceptSVG(c, false);
+      document.getElementById('inspect-everyday').textContent = c.everydayAnalogy || c.everyday || '';
+      document.getElementById('inspect-finance').textContent = c.financeAnalogy || c.finance || '';
+
+      const tipWrap = document.getElementById('inspect-tip-wrap');
+      const tipEl = document.getElementById('inspect-tip');
+      const tipPanel = document.getElementById('inspect-tip-panel');
+      const tipChevron = document.getElementById('inspect-tip-chevron');
+      const precWrap = document.getElementById('inspect-precision-wrap');
+      const precEl = document.getElementById('inspect-precision');
+
+      if (c.quickTip) {
+        tipEl.textContent = c.quickTip;
+        tipWrap.classList.remove('hidden');
+        tipPanel.classList.add('hidden');
+        tipChevron.classList.remove('rotate-180');
+        if (c.precisionNote) {
+          precEl.textContent = c.precisionNote;
+          precWrap.classList.remove('hidden');
+        } else {
+          precWrap.classList.add('hidden');
+        }
+      } else {
+        tipWrap.classList.add('hidden');
+      }
+
+      const m = document.getElementById('inspect-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function toggleInspectTip() {
+      clearActiveFocus();
+      const tipPanel = document.getElementById('inspect-tip-panel');
+      const tipChevron = document.getElementById('inspect-tip-chevron');
+      const isHidden = tipPanel.classList.contains('hidden');
+      if (isHidden) {
+        tipPanel.classList.remove('hidden');
+        tipChevron.classList.add('rotate-180');
+      } else {
+        tipPanel.classList.add('hidden');
+        tipChevron.classList.remove('rotate-180');
+      }
+    }
+
+    function closeInspectModal() {
+      const m = document.getElementById('inspect-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openAddModal(prefillTitle = '', coachId = '') {
+      document.getElementById('add-form').reset();
+      document.getElementById('add-title').value = prefillTitle;
+      document.getElementById('add-coach-id').value = coachId;
+      const m = document.getElementById('add-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAddModal() {
+      const m = document.getElementById('add-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function handleAddCustomCard(e) {
+      e.preventDefault();
+      const title = document.getElementById('add-title').value.trim();
+      const stage = Number(document.getElementById('add-stage').value);
+      const icon = document.getElementById('add-icon').value;
+      const plainSummary = document.getElementById('add-simple').value.trim();
+      const everydayAnalogy = document.getElementById('add-everyday').value.trim();
+      const financeAnalogy = document.getElementById('add-finance').value.trim();
+      const quickTip = document.getElementById('add-tip').value.trim();
+      const coachId = document.getElementById('add-coach-id').value;
+
+      appState.customCards.unshift({
+        id: 'custom-' + Date.now(),
+        isCustom: true,
+        stage,
+        icon,
+        title,
+        sceneLabel: 'Custom Visual Rep',
+        plainSummary,
+        everydayAnalogy,
+        financeAnalogy,
+        quickTip
+      });
+
+      if (coachId) {
+        const q = appState.coachQuestions.find(x => x.id === coachId);
+        if (q) { q.converted = true; q.resolved = true; }
+      }
+
+      saveState();
+      closeAddModal();
+      showToast('Custom Rep saved!');
+      render();
+    }
+
+    /* =========================================================================
+       9. BOOTSTRAP
+       ========================================================================= */
+    window.onload = function () {
+      try {
+        if (appState.placementQuizDone) {
+          quiz.active = false;
+          startStageWorkout(getCurrentStageId(), 1, true);
+        } else {
+          prepareQuizChoices();
+          switchTab('workout');
+        }
+      } catch (err) {
+        console.error('Startup recovery:', err);
+        quiz.active = false;
+        workout.stageId = getCurrentStageId();
+        loadSet(1);
+        switchTab('workout');
+      }
+    };
+  </script>
+</body>
+</html>
